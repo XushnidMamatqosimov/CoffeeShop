@@ -1,5 +1,5 @@
-import { Router } from "express";
+import express, { Request, Response } from "express";
+const routerAdmin = express.Router();
 
-const adminRouter = Router();
-
-export default adminRouter;
+// DI - dependency injection uchun Bean yasab Savatchaga joylash
+export default routerAdmin;

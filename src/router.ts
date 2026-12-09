@@ -1,9 +1,5 @@
-import { Router } from "express";
+import express, {Request, Response} from "express";
+const router = express.Router();
 
-const router = Router();
-
-router.get("/health", (_req, res) => {
-  res.status(200).json({ status: "ok", service: "CoffeeShop" });
-});
-
+// DI - dependency injection uchun Bean yasab Savatchaga joylash
 export default router;
