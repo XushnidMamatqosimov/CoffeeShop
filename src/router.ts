@@ -2,6 +2,7 @@ import express, {Request, Response} from "express";
 const router = express.Router();
 import memberController  from "./controller/memeber.controller";
 import uploader from "./libs/utils/uploader";
+import productController from "./controller/product.controller";
 
 /** Member **/
 router.get("/member/coffeeshop", memberController.getCoffeeShop);
@@ -18,6 +19,10 @@ router.post("/member/update",
     uploader("members").single("memberImage"), 
     memberController.updateMember);
 router.get("/member/top-users", memberController.getTopUsers);
+
+/** Product **/
+router.get("/product/all", productController.getProducts);
+router.get("/product/:productId", memberController.retrieveAuth, productController.getProduct)
 
 // DI - dependency injection uchun Bean yasab Savatchaga joylash
 export default router;

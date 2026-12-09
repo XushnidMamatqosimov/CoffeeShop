@@ -1,6 +1,7 @@
 import express, { Request, Response } from "express";
 const routerAdmin = express.Router();
 import coffeeShopController from "./controller/coffeeshop.controller";
+import productController from "./controller/product.controller";
 import makeUploader from "./libs/utils/uploader";
 import router from "./router";
 
@@ -18,6 +19,18 @@ routerAdmin
     
 routerAdmin.get("/logout", coffeeShopController.goLogout);    
 routerAdmin.get("/check-me", coffeeShopController.checkAuthSession); 
+
+// Products
+routerAdmin.get("/product/all",
+     coffeeShopController.verifyCoffeeShop, 
+     productController.getAllProducts);
+routerAdmin.post("/product/create", 
+    coffeeShopController.verifyCoffeeShop,
+    makeUploader("products").array("productImages", 5),
+    productController.createNewProduct);
+routerAdmin.post("/product/:id",
+    coffeeShopController.verifyCoffeeShop, 
+    productController.updateProduct);
 
 // Users
 routerAdmin.get("/user/all", 
