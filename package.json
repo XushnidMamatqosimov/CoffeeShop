@@ -9,6 +9,8 @@
     "start:dev": "nodemon --exec \"ts-node --compiler typescript6\" src/server.ts",
     "build": "node node_modules/typescript/bin/tsc && node extra.js",
     "start:prod": "node dist/server.js",
+    "train": "nodemon --exec \"ts-node --compiler typescript6\" src/train.ts",
+    "test": "TS_NODE_COMPILER=typescript6 node --test --require ts-node/register tests/*.test.cjs",
     "typecheck": "node node_modules/typescript/bin/tsc --noEmit --incremental false"
   },
   "keywords": [],
