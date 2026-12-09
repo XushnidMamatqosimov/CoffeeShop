@@ -1,0 +1,51 @@
+<%- include('includes/header', { pageStyle: 'login' }) %>
+
+<body>
+  <main class="auth-page login-page">
+    <aside class="auth-story" aria-label="CoffeeShop">
+      <img class="brand-logo" src="/img/coffeeshop-logo.svg" width="245" height="55" alt="CoffeeShop" />
+      <div class="auth-story-copy">
+        <p class="auth-tagline">Brewed with care.</p>
+        <p class="auth-editorial">Good coffee.<br /><em>Great experiences.</em></p>
+      </div>
+    </aside>
+    <div class="auth-workspace">
+      <a class="auth-home" href="/admin">
+        <svg class="icon" aria-hidden="true"><use href="/img/interface-icons.svg#arrow-left"/></svg>
+        Back to home
+      </a>
+      <form class="login-container" action="/admin/login" METHOD="POST" aria-labelledby="login-title">
+        <div class="login-frame admin-card">
+          <header class="login-top auth-intro">
+            <p class="portal-label">Administrator portal</p>
+            <h1 id="login-title">Welcome back</h1>
+            <p>Sign in to manage your coffee shop.</p>
+          </header>
+          <div class="login-input-frame">
+            <div class="login-input-container">
+              <label for="login-nick">Username</label>
+              <div class="admin-input">
+                <svg class="icon" aria-hidden="true"><use href="/img/interface-icons.svg#user"/></svg>
+                <input id="login-nick" type="text" name="memberNick" class="member-nick" placeholder="Enter your username" autocomplete="username" required />
+              </div>
+            </div>
+            <div class="login-input-container">
+              <label for="login-password">Password</label>
+              <div class="admin-input">
+                <svg class="icon" aria-hidden="true"><use href="/img/interface-icons.svg#lock"/></svg>
+                <input id="login-password" type="password" name="memberPassword" class="member-password" placeholder="Enter your password" autocomplete="current-password" required />
+              </div>
+            </div>
+          </div>
+          <button class="login-btn btn admin-primary" name="login" type="submit">
+            Sign in
+            <svg class="icon" aria-hidden="true"><use href="/img/interface-icons.svg#arrow-right"/></svg>
+          </button>
+          <p class="auth-switch">New to CoffeeShop? <a href="/admin/signup">Create an account</a></p>
+        </div>
+      </form>
+    </div>
+  </main>
+</body>
+
+<%- include('includes/footer') %>

@@ -1,0 +1,89 @@
+<%- include('includes/header', { pageStyle: 'signup' }) %>
+
+<body>
+  <main class="auth-page signup-page">
+    <aside class="auth-story" aria-label="CoffeeShop">
+      <img class="brand-logo" src="/img/coffeeshop-logo.svg" width="245" height="55" alt="CoffeeShop" />
+      <div class="auth-story-copy">
+        <p class="auth-tagline">Brewed with care.</p>
+        <p class="auth-editorial">Good coffee.<br /><em>Great experiences.</em></p>
+      </div>
+    </aside>
+    <div class="auth-workspace">
+      <a class="auth-home" href="/admin">
+        <svg class="icon" aria-hidden="true"><use href="/img/interface-icons.svg#arrow-left"/></svg>
+        Back to home
+      </a>
+      <div class="signup-container">
+        <form onsubmit="return validateSignUpForm()" action="/admin/signup" method="POST" enctype="multipart/form-data" aria-labelledby="signup-title">
+          <div class="signup-frame admin-card">
+            <header class="signup-top auth-intro">
+              <p class="portal-label">Administrator portal</p>
+              <h1 id="signup-title">Create administrator account</h1>
+              <p>Enter your details and add a profile image for your coffee shop.</p>
+            </header>
+            <div class="sign-input-frame">
+              <div class="sign-up-frame">
+                <label for="signup-nick">Username</label>
+                <div class="admin-input">
+                  <svg class="icon" aria-hidden="true"><use href="/img/interface-icons.svg#user"/></svg>
+                  <input id="signup-nick" type="text" name="memberNick" class="member-nick" placeholder="Username" autocomplete="username" />
+                </div>
+              </div>
+              <div class="sign-up-frame">
+                <label for="signup-phone">Phone number</label>
+                <div class="admin-input">
+                  <svg class="icon" aria-hidden="true"><use href="/img/interface-icons.svg#phone"/></svg>
+                  <input id="signup-phone" type="text" name="memberPhone" class="member-phone" placeholder="Phone" inputmode="tel" autocomplete="tel" />
+                </div>
+              </div>
+            </div>
+            <div class="sign-input-frame">
+              <div class="sign-up-frame">
+                <label for="signup-password">Password</label>
+                <div class="admin-input">
+                  <svg class="icon" aria-hidden="true"><use href="/img/interface-icons.svg#lock"/></svg>
+                  <input id="signup-password" type="password" name="memberPassword" class="member-password" placeholder="Password" autocomplete="new-password" />
+                </div>
+              </div>
+              <div class="sign-up-frame">
+                <label for="signup-confirm">Confirm password</label>
+                <div class="admin-input">
+                  <svg class="icon" aria-hidden="true"><use href="/img/interface-icons.svg#lock"/></svg>
+                  <input id="signup-confirm" type="password" name="confirmPassword" class="confirm-password" placeholder="Type it again" autocomplete="new-password" />
+                </div>
+              </div>
+            </div>
+            <div class="signup-input-frame">
+              <span class="media-text" id="image-title">CoffeeShop profile image</span>
+              <div class="media-frame">
+                <img class="upload-img-frame" src="/img/default.jpeg" width="72" height="72" alt="Profile image preview" />
+                <div class="upload-container">
+                  <div class="file-box bs3-primary preview-image">
+                    <input type="file" id="input-file" class="upload-hidden form-control-file member-image" name="memberImage" aria-describedby="image-title image-formats" />
+                    <label for="input-file" class="file-input-label">
+                      <svg class="icon" aria-hidden="true"><use href="/img/interface-icons.svg#upload"/></svg>
+                      Upload Image
+                    </label>
+                    <input class="upload-name" value="Choose image" disabled="disabled" aria-label="Selected filename" />
+                  </div>
+                  <p class="thumbnail-desc" id="image-formats">JPG, JPEG or PNG</p>
+                </div>
+              </div>
+            </div>
+            <input name="memberType" value="COFFEESHOP" hidden />
+            <button class="signup-btn btn admin-primary" name="signup" type="submit">
+              Create account
+              <svg class="icon" aria-hidden="true"><use href="/img/interface-icons.svg#arrow-right"/></svg>
+            </button>
+            <p class="auth-switch">Already have an account? <a href="/admin/login">Sign in</a></p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script type="text/javascript" src="/js/signup.js"></script>
+</body>
+
+<%- include('includes/footer') %>

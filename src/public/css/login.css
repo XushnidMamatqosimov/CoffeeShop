@@ -1,0 +1,12 @@
+.login-page .login-container {
+  align-self: center;
+  width: min(100%, 440px);
+  margin-block: 24px;
+}
+.login-page .login-input-frame {
+  display: grid;
+  gap: 20px;
+}
+@media (max-width: 700px) {
+  .login-page .login-container { margin: 0; }
+}

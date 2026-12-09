@@ -1,0 +1,82 @@
+.signup-page .signup-container {
+  align-self: center;
+  width: min(100%, 650px);
+  min-width: 0;
+  margin-block: 24px;
+}
+.signup-page .sign-input-frame {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.signup-page .media-frame {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border: 1px dashed #AA886D;
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+}
+.signup-page .upload-img-frame {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+.signup-page .upload-img-frame.success {
+  outline: 2px solid var(--color-success);
+  outline-offset: 2px;
+}
+.signup-page .upload-container { flex: 1; min-width: 0; }
+.signup-page .file-box { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.signup-page .upload-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.signup-page .file-input-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid #A38E7A;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+.signup-page .file-input-label:hover { background: var(--color-surface-muted); }
+.signup-page .upload-hidden:focus-visible + .file-input-label { outline: 3px solid var(--color-accent-hover); outline-offset: 3px; }
+.signup-page .upload-name {
+  flex: 1 1 90px;
+  width: 90px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary-hover);
+  -webkit-text-fill-color: var(--color-primary-hover);
+  opacity: 1;
+  font: inherit;
+  font-size: .8125rem;
+  text-overflow: ellipsis;
+}
+.signup-page .thumbnail-desc { margin: 8px 0 0; color: var(--color-primary-hover); font-size: .75rem; }
+@media (max-width: 700px) {
+  .signup-page .signup-container { margin: 0; }
+}
+@media (max-width: 560px) {
+  .signup-page .sign-input-frame { grid-template-columns: minmax(0, 1fr); }
+  .signup-page .media-frame { padding: 12px; gap: 12px; }
+  .signup-page .upload-img-frame { width: 52px; height: 52px; }
+}
