@@ -59,6 +59,92 @@ test('creation maps both inventory request names to the existing database field'
     }
 });
 
+test('coffee shop categories can be created and legacy categories remain valid', async t => {
+    t.mock.method(ProductModel, 'create', async payload => {
+        const result = document(payload);
+        await result.validate();
+        return result;
+    });
+    for (const productCollection of ['COFFEE', 'TEA', 'DESSERT', 'BAKERY', 'COLD_DRINKS', 'OTHER', 'DISH', 'SALAD', 'DRINKS', 'DESERT']) {
+        const result = await service.createNewProduct({ ...base, productCollection });
+        assert.equal(result.productCollection, productCollection);
+    }
+});
+
+test('product page shows coffee shop categories and appropriate sizes for new and old products', async () => {
+    const products = ['COFFEE', 'TEA', 'COLD_DRINKS', 'DRINKS', 'DESSERT', 'BAKERY', 'DESERT', 'DISH'].map(productCollection => ({
+        ...base, productCollection, productVolume: 0.5, productSize: 'NORMAL', productStatus: 'PAUSE',
+    }));
+    const html = await ejs.renderFile(path.join(__dirname, '../src/views/products.ejs'), { data: products });
+    const categorySelect = html.match(/<select class="product-collection"[\s\S]*?<\/select>/)[0];
+    assert.deepEqual([...categorySelect.matchAll(/<option value="([^"]+)"/g)].map(match => match[1]),
+        ['COFFEE', 'TEA', 'DESSERT', 'BAKERY', 'COLD_DRINKS', 'OTHER']);
+    const rows = [...html.matchAll(/<tr>\s*<td>\d+<\/td>[\s\S]*?<\/tr>/g)].map(match => match[0]);
+    assert.equal(rows.length, products.length);
+    for (const row of rows.slice(0, 4)) assert.match(row, /0\.5 L/);
+    for (const row of rows.slice(4)) assert.match(row, /Regular/);
+    assert.match(html, /id="product-temperature">/);
+    assert.match(html, /name="productTemperature"/);
+    const temperatures = html.match(/<select name="productTemperature"[\s\S]*?<\/select>/)[0];
+    assert.deepEqual([...temperatures.matchAll(/<option value="([^"]+)"[^>]*>([^<]+)<\/option>/g)].map(match => [match[1], match[2]]),
+        [['HOT', 'Hot'], ['ICE', 'Ice']]);
+});
+
+test('category selection controls drink temperature and available sizes', () => {
+    const handlers = new Map();
+    const display = {};
+    const properties = {};
+    let selected = '';
+    let size = 'NORMAL';
+    const $ = selector => {
+        if (typeof selector === 'function') { selector(); return; }
+        return {
+            on(event, callback) { handlers.set(`${selector}:${event}`, callback); },
+            val(value) {
+                if (value !== undefined) { size = value; return this; }
+                return selector === '.product-size' ? size : selected;
+            },
+            toggle(visible) { display[selector] = visible; return this; },
+            prop(name, value) { properties[`${selector}:${name}`] = value; return this; },
+        };
+    };
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../src/public/js/products.js'), 'utf8'), {
+        $, console: { log() {} },
+    });
+    for (const category of ['COFFEE', 'TEA', 'COLD_DRINKS', 'DRINKS', 'DESSERT', 'BAKERY', 'OTHER']) {
+        selected = category;
+        handlers.get('.product-collection:change')();
+        const isDrink = ['COFFEE', 'TEA', 'COLD_DRINKS', 'DRINKS'].includes(category);
+        assert.equal(display['#product-temperature'], isDrink);
+        assert.equal(properties['#menu-temperature:disabled'], !isDrink);
+        assert.equal(properties['#size-set:disabled'], isDrink);
+    }
+    size = 'SET';
+    selected = 'COFFEE';
+    handlers.get('.product-collection:change')();
+    assert.equal(size, 'NORMAL');
+});
+
+test('drink sizes and temperatures are stored and displayed', async t => {
+    t.mock.method(ProductModel, 'create', async payload => {
+        const result = document(payload);
+        await result.validate();
+        return result;
+    });
+    for (const productTemperature of ['HOT', 'ICE', 'ICED']) {
+        const product = await service.createNewProduct({ ...base, productCollection: 'COFFEE', productSize: 'SMALL', productTemperature });
+        assert.equal(product.productTemperature, productTemperature);
+        const html = await ejs.renderFile(path.join(__dirname, '../src/views/products.ejs'), { data: [product] });
+        assert.match(html, new RegExp(`Small · ${{ HOT: 'Hot', ICE: 'Ice', ICED: 'Ice' }[productTemperature]}`));
+    }
+    const legacy = document({ productCollection: 'COFFEE', productSize: 'SMALL', productTemperature: 'BOTH' });
+    const legacyHtml = await ejs.renderFile(path.join(__dirname, '../src/views/products.ejs'), { data: [legacy] });
+    assert.match(legacyHtml, /Small · Hot and ice/);
+    await assert.rejects(service.createNewProduct({ ...base, productTemperature: 'BOTH' }), expectCode(400));
+    await assert.rejects(service.updateProduct(ID, { productTemperature: 'BOTH' }), expectCode(400));
+    await assert.rejects(service.createNewProduct({ ...base, productTemperature: 'INVALID' }));
+});
+
 test('the product creation controller accepts canonical and legacy inventory without overwriting either', async t => {
     t.mock.method(ProductModel, 'create', async payload => {
         assert.deepEqual(payload.productImages, ['uploads/products/soup.png']);

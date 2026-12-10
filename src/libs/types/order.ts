@@ -1,4 +1,5 @@
-import { ObjectId} from "mongoose";
+import { Types } from "mongoose";
+type ObjectId = Types.ObjectId;
 import { OrderStatus } from "../enums/orderEnum";
 import { Product } from "./product";
 
@@ -21,8 +22,8 @@ export interface Order {
     createdAt: Date;
     updatedAt: Date;
     /** from aggrigarions **/ 
-    orderItems: OrderItem[];
-    productData: Product[];
+    orderItems?: OrderItem[];
+    productData?: Product[];
 }
 
 export interface OrderItemInput {

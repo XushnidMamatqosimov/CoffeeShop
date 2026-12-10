@@ -1,0 +1,92 @@
+.users-container .users-frame {
+  width: min(100%, 1440px);
+  margin-inline: auto;
+  padding: clamp(32px, 4vw, 64px) clamp(24px, 6vw, 96px) 64px;
+}
+.users-container .users-heading { margin-bottom: 32px; }
+.users-container h1, .users-container .header-name {
+  margin: 0;
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -.035em;
+}
+.users-container h1 { font-size: clamp(2.25rem, 4vw, 3.5rem); }
+.users-container .header-name { font-size: clamp(1.5rem, 2.5vw, 2rem); }
+.users-container .users-heading p, .users-container .access-card p {
+  margin: 12px 0 0;
+  color: var(--color-primary-hover);
+}
+.users-container .user-table {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+.users-container .list-heading { display: flex; align-items: center; gap: 16px; padding: 24px; }
+.users-container .list-heading span {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--color-surface-muted);
+  color: var(--color-primary-hover);
+  font-size: .8125rem;
+}
+.users-container .table-scroll { overflow-x: auto; border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+.users-container .table {
+  width: 100%;
+  min-width: 600px;
+  margin: 0;
+  color: var(--color-text);
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+.users-container .table th, .users-container .table td {
+  padding: 14px 16px;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+.users-container .table tr > :first-child { padding-left: 24px; }
+.users-container .table tr > :last-child { padding-right: 24px; }
+.users-container .table thead th {
+  background: var(--color-surface-muted);
+  color: var(--color-primary-hover);
+  font-size: .75rem;
+  font-weight: 600;
+}
+.users-container .table tbody tr:hover { background: var(--color-background); }
+.users-container .table tbody th { overflow-wrap: anywhere; }
+.users-container .spec-select {
+  min-height: 40px;
+  padding: 5px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: var(--color-surface-muted);
+  color: var(--color-primary);
+  font: 700 .75rem/1.4 var(--font-body);
+  letter-spacing: .03em;
+  cursor: pointer;
+}
+.users-container .spec-select:has(option[value="ACTIVE"]:checked) { color: var(--color-success); background: var(--color-success-bg); }
+.users-container .spec-select:has(option[value="BLOCK"]:checked) { color: var(--color-warning); background: var(--color-warning-bg); }
+.users-container .spec-select:has(option[value="DELETED"]:checked) { color: var(--color-danger); background: var(--color-danger-bg); }
+.users-container .spec-select option { color: var(--color-text); background: var(--color-surface); }
+.users-container .empty-users { margin: 0; padding: 32px 24px; color: var(--color-primary-hover); }
+.users-container .access-card { max-width: 480px; margin: 48px auto; text-align: center; }
+.users-container .access-icon {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 24px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  color: var(--color-primary);
+  background: var(--color-surface-muted);
+}
+.users-container .access-card h1 { font-size: 2rem; }
+.users-container .access-card .admin-primary { margin-top: 24px; text-decoration: none; }
+@media (max-width: 620px) {
+  .users-container .users-frame { padding: 32px 16px; }
+  .users-container .users-heading { margin-bottom: 24px; }
+  .users-container .list-heading { padding: 16px; }
+}

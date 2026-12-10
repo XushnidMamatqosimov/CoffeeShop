@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="530" viewBox="0 0 600 530">
+  <title>A moka pot and an espresso cup in morning light</title>
+  <defs>
+    <pattern id="linen" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="matrix(1 -.1 .58 .65 0 0)">
+      <rect width="28" height="28" fill="#F7ECD6"/><path d="M0 0h14v28H0zM0 0h28v14H0z" fill="#69836F" fill-opacity=".51"/>
+    </pattern>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="m-1 1 2-2M0 5l5-5m-1 6 2-2" stroke="#51452D" stroke-width=".65" opacity=".45"/></pattern>
+    <pattern id="speckle" width="13" height="17" patternUnits="userSpaceOnUse"><circle cx="2" cy="4" r=".7"/><circle cx="10" cy="14" r=".45"/></pattern>
+    <clipPath id="arch"><path d="M292 309V184a117 117 0 0 1 234 0v125Z"/></clipPath>
+    <g id="bean" stroke="#493326" stroke-width="1.8"><ellipse rx="12" ry="7" fill="#966A49"/><path d="M-9 1C-4-5 1 5 9-1" fill="none"/></g>
+    <style>
+      @media (prefers-reduced-motion: no-preference) {
+        .steam { animation: rise 3s ease-out 2; }
+        @keyframes rise { from { opacity: .1; transform: translateY(5px) } to { opacity: .7; transform: translateY(0) } }
+      }
+    </style>
+  </defs>
+  <rect width="600" height="530" fill="#E3E5D5"/>
+  <g clip-path="url(#arch)">
+    <rect x="284" y="54" width="252" height="266" fill="#F7E5C3"/>
+    <circle cx="468" cy="155" r="43" fill="#D9A56E"/>
+    <path d="M280 273q53-66 125-28t141-58v153H280Z" fill="#BCC1A5"/>
+    <path d="M278 290q77-38 127-24t137-42v115H278Z" fill="#829781"/>
+    <path d="M276 316q138-59 264-60v90H276Z" fill="#627D6A"/>
+    <path d="M405 51v271m-125-131h260" fill="none" stroke="#E3E5D5" stroke-width="8"/>
+  </g>
+  <path d="M290 310V184a119 119 0 0 1 238 0v126" fill="none" stroke="#87917B" stroke-width="1.8"/>
+  <path d="M279 311h260l-5 8H287Z" fill="#B6B8A1"/>
+  <path d="M0 338 600 313v217H0Z" fill="#DCC7A6"/>
+  <path d="M0 338 600 313" fill="none" stroke="#A49477" stroke-width="1.8"/>
+  <path d="m-65 470 366-113 226 115-330 93Z" fill="#A99979" opacity=".5"/>
+  <path d="m-75 458 371-111 219 114-344 99Z" fill="url(#linen)" stroke="#988D71" stroke-width="1.2"/>
+  <path d="m-42 459 339-103 199 104-327 92" fill="none" stroke="#F9EFD9" stroke-width="3" stroke-dasharray="5 4"/>
+  <ellipse cx="269" cy="416" rx="101" ry="12" fill="#524730" opacity=".22"/>
+  <!-- Faceted stovetop pot, with the handle behind the upper chamber. -->
+  <g stroke="#48392D" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="m312 172 47-3q20 0 24 21l6 62q1 15-13 22l-17 7-5-12 12-11-8-61-26 3Z" fill="#513E30"/>
+    <path d="m346 178 15-1q12 0 14 13l7 62q1 8-6 13" fill="none" stroke="#997B5D" stroke-width="2"/>
+    <path d="m205 289 83-9 36 118-21 15-87 4-33-20Z" fill="#D0AA7D"/>
+    <path d="m205 289 23 4-12 124-33-20Z" fill="#AE7D53"/>
+    <path d="m228 293 42-1 13 123-67 2Z" fill="#F0D8B4"/>
+    <path d="m270 292 18-12 36 118-21 15-20 2Z" fill="#BE9267"/>
+    <path d="m199 296 17-4-11 109-15-9Z" fill="url(#hatch)" stroke="none"/>
+    <path d="m183 397 33 14 87-3 21-10m-138-1 31 11" fill="none" stroke-width="1.4"/>
+    <circle cx="285" cy="315" r="5.5" fill="#715940"/><circle cx="285" cy="315" r="1.8" fill="#E4CAA7" stroke="none"/>
+    <path d="m162 168 158-14-24 124-17 11-57 4-15-4-31-84-17-15-16-26Z" fill="#E9C19A"/>
+    <path d="m143 164 43 9 37 120-16-4-31-84-17-15Z" fill="#AF7950"/>
+    <path d="m186 173 52 7 8 111-23 2Z" fill="#E8BF95"/>
+    <path d="m238 180 50-7-9 116-33 2Z" fill="#F8E5C5"/>
+    <path d="m288 173 32-19-24 124-17 11Z" fill="#BF8C62"/>
+    <path d="m302 177 10-10-21 106-7 5Z" fill="url(#hatch)" stroke="none"/>
+    <path d="m204 279 20 5 55-4 18-13-2 14-16 12-57 4-16-5Z" fill="#5C5144"/>
+    <path d="m146 162 83-37 15-2 77 30 2 7-34 17-51 6-52-8Z" fill="#EED1AC"/>
+    <path d="m153 162 79-31-43 40m53-40 44 41m-38-43 65 26" fill="none" stroke="#9F795A" stroke-width="1.5"/>
+    <path d="m231 126-4-13q9-5 22-2l-4 15Z" fill="#4C3A2E"/>
+    <path d="m203 193 19 62m87-78-16 84m-66 56-5 76" fill="none" stroke="#F9E5C8" stroke-width="2"/>
+  </g>
+  <!-- Small porcelain cup and saucer. -->
+  <ellipse cx="401" cy="433" rx="77" ry="13" fill="#524730" opacity=".2"/>
+  <g stroke="#473B2E" stroke-width="2.8" stroke-linejoin="round">
+    <path d="M325 421q3 19 73 20 65-1 72-20" fill="#9B9C80"/>
+    <ellipse cx="397" cy="419" rx="72" ry="15" fill="#F5E7CC"/>
+    <ellipse cx="397" cy="419" rx="53" ry="8.5" fill="none" stroke="#B9AD91" stroke-width="1.3"/>
+    <path d="M435 364q34-12 31 12-1 22-32 24l2-10q19-1 20-13 0-11-19-4Z" fill="#D6B286"/>
+    <path d="M345 360q3 50 35 58 24 7 49-8 14-13 14-50Z" fill="#EEE0BD"/>
+    <path d="M346 361q3 53 37 57-18-13-22-54Z" fill="#C5B18B" stroke="none"/>
+    <path d="M351 382q47 17 89-1m-88 7q44 18 87 0" fill="none" stroke="#7A8A70" stroke-width="3.4"/>
+    <ellipse cx="394" cy="360" rx="49" ry="11" fill="#F8E8C9"/>
+    <ellipse cx="394" cy="362" rx="41" ry="7.2" fill="#815B3D" stroke-width="1.4"/>
+    <path d="M370 361q19-6 33-2 12 3 22 0" fill="none" stroke="#C99B66" stroke-width="2"/>
+  </g>
+  <g class="steam" fill="none" stroke="#FDF5DF" stroke-width="3.2" stroke-linecap="round" opacity=".7">
+    <path d="M387 342c9-12-10-17-3-30m16 27c11-15-7-19 1-34"/>
+  </g>
+  <use href="#bean" transform="translate(351 459) rotate(21)"/><use href="#bean" transform="translate(373 468) rotate(-31) scale(.8)"/>
+  <rect width="600" height="530" fill="url(#speckle)" opacity=".08"/>
+</svg>

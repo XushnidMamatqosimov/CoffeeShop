@@ -10,6 +10,9 @@ const restaurant = require('../src/controller/coffeeshop.controller').default;
 const memberController = require('../src/controller/memeber.controller').default;
 const Errors = require('../src/libs/Errors').default;
 const { Message } = require('../src/libs/Errors');
+const sessionDriver = require(require.resolve('mongodb', {
+    paths: [require('node:path').dirname(require.resolve('connect-mongodb-session'))],
+}));
 
 const ID = '507f1f77bcf86cd799439011';
 const PASSWORD = 'regression-password';
@@ -137,8 +140,24 @@ test('admin signup sets trusted fields and excludes the stored hash', async t =>
 
 test('admin signup preserves the existing single-restaurant check', async t => {
     t.mock.method(MemberModel, 'findOne', () => query(document()));
-    await assert.rejects(service.processSignup(signup), expectCode(400));
+    await assert.rejects(service.processSignup(signup), error => {
+        assert.equal(error.code, 400);
+        assert.equal(error.message, Message.ADMIN_ALREADY_EXISTS);
+        return true;
+    });
     assert.equal(MemberModel.create.mock.callCount(), 0);
+});
+
+test('admin signup reports duplicate credentials and preserves infrastructure failures', async t => {
+    t.mock.method(MemberModel, 'findOne', () => query(null));
+    t.mock.method(MemberModel, 'create', async () => { throw Object.assign(new Error('duplicate'), { code: 11000 }); });
+    await assert.rejects(service.processSignup(signup), error => {
+        assert.equal(error.message, Message.USED_NICK_PHONE);
+        return true;
+    });
+    const failure = new Error('Database unavailable');
+    t.mock.method(MemberModel, 'create', async () => { throw failure; });
+    await assert.rejects(service.processSignup(signup), error => error === failure);
 });
 
 test('malformed credentials are rejected before queries and password hashing', async t => {
@@ -214,6 +233,8 @@ test('successful admin login regenerates and saves a sanitized session before re
     assert.deepEqual(req.events, ['regenerate', 'save']);
     assert.equal(req.sessionID, 'new-session');
     assert.equal(req.session.member.memberType, 'COFFEESHOP');
+    assert.equal(req.session.member._id, ID);
+    assert.doesNotThrow(() => sessionDriver.BSON.serialize(req.session.member));
     assert.equal(Object.hasOwn(req.session.member, 'memberPassword'), false);
     assert.equal(res.location, '/admin/product/all');
 });
@@ -252,6 +273,8 @@ test('admin signup uses the server upload path and rotates its session', async t
     const res = response();
     await restaurant.processSignup(req, res);
     assert.deepEqual(req.events, ['regenerate', 'save']);
+    assert.equal(req.session.member._id, ID);
+    assert.doesNotThrow(() => sessionDriver.BSON.serialize(req.session.member));
     assert.equal(Object.hasOwn(req.session.member, 'memberPassword'), false);
     assert.equal(res.location, '/admin/product/all');
 });
@@ -267,6 +290,7 @@ for (const step of ['regenerate', 'save']) {
         assert.equal(req.session.member, undefined);
         assert.equal(res.location, undefined);
         assert.match(res.body, /\/admin\/signup/);
+        assert.match(res.body, /Account created, but sign in failed/);
         assert.equal(res.body.includes(PASSWORD), false);
         assert.equal(res.body.includes(HASH), false);
     });
@@ -285,6 +309,8 @@ test('protected requests reload current permissions and refresh request/session/
     await restaurant.verifyCoffeeShop(req, res, () => calls++);
     assert.equal(req.member.memberNick, 'fresh-1');
     assert.equal(req.session.member, req.member);
+    assert.equal(req.session.member._id, ID);
+    assert.doesNotThrow(() => sessionDriver.BSON.serialize(req.session.member));
     assert.equal(res.locals.member, req.member);
     assert.equal(Object.hasOwn(req.member, 'memberPassword'), false);
     await restaurant.verifyCoffeeShop(req, res, () => calls++);

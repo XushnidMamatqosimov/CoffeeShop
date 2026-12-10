@@ -13,7 +13,7 @@ async function establishSession(req: AdminRequest, member: Member): Promise<void
     await new Promise<void>((resolve, reject) => {
         req.session.regenerate(error => error ? reject(error) : resolve());
     });
-    req.session.member = sanitizeMember(member);
+    req.session.member = { ...sanitizeMember(member), _id: String(member._id) };
     try {
         await new Promise<void>((resolve, reject) => {
             req.session.save(error => error ? reject(error) : resolve());
@@ -53,15 +53,22 @@ coffeeShopController.goSignUp = (req: Request, res: Response) => {
 };
 
 coffeeShopController.processSignup = async (req: AdminRequest, res: Response) => {
+    let accountCreated = false;
     try {
         if (!req.file || !isRecord(req.body)) {
             throw new Errors(HttpCode.BAD_REQUEST, Message.INVALID_INPUT);
         }
         const member = await memberService.processSignup({ ...req.body, memberImage: req.file.path });
+        accountCreated = true;
         await establishSession(req, member);
         res.redirect("/admin/product/all");
     } catch (error) {
-        sendAuthError(res, error, "signup");
+        if (accountCreated) {
+            logMemberError("admin-signup-session", error);
+            sendAuthError(res, new Errors(HttpCode.INTERNAL_SERVER_ERROR, Message.ADMIN_SESSION_FAILED), "signup");
+        } else {
+            sendAuthError(res, error, "signup");
+        }
     }
 };
 
@@ -110,9 +117,10 @@ coffeeShopController.verifyCoffeeShop = async (req: AdminRequest, res: Response,
     try {
         const member = await memberService.getCoffeeShopById(req.session?.member?._id);
         if (member) {
-            req.member = member;
-            req.session.member = member;
-            res.locals.member = member;
+            const sessionMember = { ...member, _id: String(member._id) };
+            req.member = sessionMember;
+            req.session.member = sessionMember;
+            res.locals.member = sessionMember;
             next();
             return;
         }

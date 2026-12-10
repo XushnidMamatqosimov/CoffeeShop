@@ -1,4 +1,5 @@
-import {ObjectId} from "mongoose";
+import { Types } from "mongoose";
+type ObjectId = Types.ObjectId;
 import { ViewGroup } from "../enums/viewEnum";
 
 // Bu bizda DTO class kabi malumot tashib yurish uchun ekan;

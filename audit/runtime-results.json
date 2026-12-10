@@ -1,0 +1,316 @@
+[
+  {
+    "id": "GET /admin/",
+    "expected": "HTTP 200",
+    "actual": 200,
+    "status": "PASS"
+  },
+  {
+    "id": "GET /admin/login",
+    "expected": "HTTP 200",
+    "actual": 200,
+    "status": "PASS"
+  },
+  {
+    "id": "GET /admin/signup",
+    "expected": "HTTP 200",
+    "actual": 200,
+    "status": "PASS"
+  },
+  {
+    "id": "GET /css/main.css",
+    "expected": "HTTP 200",
+    "actual": 200,
+    "status": "PASS"
+  },
+  {
+    "id": "GET /js/products.js",
+    "expected": "HTTP 200",
+    "actual": 200,
+    "status": "PASS"
+  },
+  {
+    "id": "GET /img/coffeeshop-logo.svg",
+    "expected": "HTTP 200",
+    "actual": 200,
+    "status": "PASS"
+  },
+  {
+    "id": "ADMIN_UNAUTH",
+    "expected": "reject unauthenticated",
+    "actual": {
+      "status": 200,
+      "bodyContainsLogin": true
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "UNKNOWN_ROUTE",
+    "expected": "HTTP 404",
+    "actual": 404,
+    "status": "PASS"
+  },
+  {
+    "id": "MALFORMED_JSON",
+    "expected": "HTTP 400",
+    "actual": 400,
+    "status": "PASS"
+  },
+  {
+    "id": "ADMIN_SIGNUP",
+    "expected": "302 product page",
+    "actual": {
+      "status": 302,
+      "location": "/admin/product/all"
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "ADMIN_LOGIN",
+    "expected": "302 product page",
+    "actual": {
+      "status": 302,
+      "location": "/admin/product/all"
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "PRODUCT_CREATE",
+    "expected": "success alert",
+    "actual": true,
+    "status": "PASS"
+  },
+  {
+    "id": "PRODUCT_STATUS",
+    "expected": "HTTP 200 and PROSSESS",
+    "actual": {
+      "status": 200,
+      "value": "PROSSESS"
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "PRODUCT_LIST",
+    "expected": "HTTP 200 with fixture",
+    "actual": {
+      "status": 200,
+      "count": 1
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "NEGATIVE_PRICE",
+    "expected": "reject negative price",
+    "actual": {
+      "accepted": true
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "USER_SIGNUP",
+    "expected": "HTTP 201",
+    "actual": {
+      "status": 201,
+      "hasToken": true,
+      "passwordExposed": false
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "USER_LOGIN",
+    "expected": "HTTP 200",
+    "actual": {
+      "status": 200,
+      "hasToken": true,
+      "httpOnly": false
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "USER_DETAIL",
+    "expected": "HTTP 200 and own data",
+    "actual": {
+      "status": 200,
+      "nick": "audit-user"
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "PROFILE_ESCALATION",
+    "expected": "type and points unchanged",
+    "actual": {
+      "status": 200,
+      "type": "COFFEESHOP",
+      "points": 9999
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "ESCALATED_ADMIN_ACCESS",
+    "expected": "normal user cannot gain admin access",
+    "actual": {
+      "loginStatus": 302,
+      "usersVisible": true
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "USER_ADMIN_DENIED",
+    "expected": "ordinary user cannot access admin products",
+    "actual": true,
+    "status": "PASS"
+  },
+  {
+    "id": "NO_TOKEN",
+    "expected": "HTTP 401",
+    "actual": 401,
+    "status": "PASS"
+  },
+  {
+    "id": "BAD_TOKEN",
+    "expected": "HTTP 401",
+    "actual": 500,
+    "status": "FAIL"
+  },
+  {
+    "id": "OPTIONAL_BAD_TOKEN",
+    "expected": "public product available",
+    "actual": 200,
+    "status": "PASS"
+  },
+  {
+    "id": "ORDER_PRICE_INTEGRITY",
+    "expected": "use stored price 10",
+    "actual": {
+      "status": 201,
+      "total": 5.02,
+      "delivery": 5
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "ORDER_STOCK",
+    "expected": "decrement stock by 2",
+    "actual": {
+      "before": 5,
+      "after": 5
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "ORDER_OVERSTOCK",
+    "expected": "reject order beyond stock",
+    "actual": 201,
+    "status": "FAIL"
+  },
+  {
+    "id": "ORDER_EMPTY",
+    "expected": "reject empty order",
+    "actual": 201,
+    "status": "FAIL"
+  },
+  {
+    "id": "ORDER_NEGATIVE",
+    "expected": "reject negative price",
+    "actual": {
+      "status": 201,
+      "total": -95
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "ORDER_NONEXISTENT_PRODUCT",
+    "expected": "reject unknown product",
+    "actual": 201,
+    "status": "FAIL"
+  },
+  {
+    "id": "ORDER_OWNER",
+    "expected": "other user cannot modify order",
+    "actual": 304,
+    "status": "PASS"
+  },
+  {
+    "id": "ORDER_REPEAT_POINTS",
+    "expected": "at most one point",
+    "actual": {
+      "first": 200,
+      "second": 200,
+      "points": 2
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "ORDER_STATUS_VALIDATION",
+    "expected": "reject invalid status",
+    "actual": {
+      "status": 200,
+      "stored": "INVALID"
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "ORDER_ATOMICITY",
+    "expected": "no order after item failure",
+    "actual": {
+      "status": 400,
+      "ordersAdded": 1
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "ORDER_LIST",
+    "expected": "HTTP 200 and own orders",
+    "actual": {
+      "status": 200,
+      "count": 0
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "ADMIN_USERS",
+    "expected": "HTTP 200 and users table",
+    "actual": {
+      "status": 200,
+      "contains": true
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "BLOCK_USER",
+    "expected": "update succeeds and login rejected",
+    "actual": {
+      "update": 200,
+      "login": 403
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "RESTORE_USER",
+    "expected": "HTTP 200",
+    "actual": 200,
+    "status": "PASS"
+  },
+  {
+    "id": "VIEW_REPEAT",
+    "expected": "one view per member",
+    "actual": {
+      "first": 200,
+      "second": 200,
+      "views": 1
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "UPLOAD_CONTENT",
+    "expected": "reject non-image bytes",
+    "actual": true,
+    "status": "FAIL"
+  },
+  {
+    "id": "TEMP_VARIANTS",
+    "expected": "allow same name and size with different temperature",
+    "actual": false,
+    "status": "FAIL"
+  }
+]

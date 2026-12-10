@@ -1,5 +1,6 @@
-import { ProductCollection, ProductSize, ProductStatus } from "../enums/productEnum";
-import {ObjectId} from "mongoose";
+import { ProductCollection, ProductSize, ProductStatus, ProductTemperature } from "../enums/productEnum";
+import { Types } from "mongoose";
+type ObjectId = Types.ObjectId;
 
 // Bu bizda DTO class kabi malumot tashib yurish uchun ekan;
 export interface ProductInput {
@@ -10,7 +11,8 @@ export interface ProductInput {
     productCount: number;
     productSize?: ProductSize;
     productVolume?: number;
-    productDesc?: string;
+    productTemperature?: ProductTemperature | null;
+    productDesc?: string | null;
     productImages?: string[];
     productViews?: number;
     
@@ -26,7 +28,8 @@ export interface Product {
     productCount: number;
     productSize: ProductSize;
     productVolume?: number;
-    productDesc?: string;
+    productTemperature?: ProductTemperature | null;
+    productDesc?: string | null;
     productImages: string[];
     productViews: number;
     createdAt: Date;
@@ -41,7 +44,8 @@ export interface ProductUpdateInput {
     productCount?: number;
     productSize?: ProductSize;
     productVolume?: number;
-    productDesc?: string;
+    productTemperature?: ProductTemperature | null;
+    productDesc?: string | null;
     productImages?: string[];
     productViews?: number;
 }

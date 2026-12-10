@@ -1,0 +1,148 @@
+<%- include('includes/header', { pageStyle: 'products' }) %>
+<body class="products-container">
+  <%- include('includes/navigation', { activePage: 'products', signedIn: true }) %>
+  <main class="coffeeshop-menu-frame">
+    <header class="menu-heading">
+      <div>
+        <h1>Menu management</h1>
+        <p>Manage your menu, stock and product availability.</p>
+      </div>
+      <button type="button" class="btn btn-primary admin-primary" id="process-btn" aria-controls="new-product">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+        New Product
+      </button>
+    </header>
+
+    <form onsubmit="return validationForm()" action="/admin/product/create" method="POST"
+          class="dish-container" id="new-product" enctype="multipart/form-data" aria-labelledby="create-title">
+      <div class="form-card admin-card">
+        <h2 id="create-title">Create a new product</h2>
+        <div class="form-grid">
+          <div class="full-field">
+            <label for="product-name">Product name</label>
+            <input type="text" placeholder="Name" name="productName" class="product-name" id="product-name" />
+          </div>
+          <input name="productStatus" value="PAUSE" class="product-status" hidden />
+          <div>
+            <label for="product-price">Price</label>
+            <input type="number" placeholder="Price" name="productPrice" class="product-price" id="product-price" />
+          </div>
+          <div>
+            <label for="product-stock">Stock</label>
+            <input type="number" placeholder="Counts" name="productLeftCount" class="product-left-count" id="product-stock" />
+          </div>
+          <div>
+            <label for="product-category">Category</label>
+            <select class="product-collection" name="productCollection" id="product-category">
+              <option value="COFFEE" selected>Coffee</option>
+              <option value="TEA">Tea</option>
+              <option value="DESSERT">Dessert</option>
+              <option value="BAKERY">Bakery</option>
+              <option value="COLD_DRINKS">Cold drinks</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </div>
+          <div class="half-input" id="product-collection">
+            <label for="menu-size">Size</label>
+            <select class="product-size" name="productSize" id="menu-size">
+              <option value="SMALL">Small</option>
+              <option value="NORMAL" selected>Regular</option>
+              <option value="LARGE">Large</option>
+              <option value="SET" id="size-set" disabled hidden>Set</option>
+            </select>
+          </div>
+          <div class="half-input" id="product-temperature">
+            <label for="menu-temperature">Serving temperature</label>
+            <select name="productTemperature" id="menu-temperature">
+              <option value="HOT" selected>Hot</option>
+              <option value="ICE">Ice</option>
+            </select>
+          </div>
+          <div class="full-field">
+            <label for="product-desc">Description</label>
+            <textarea name="productDesc" class="product-desc" id="product-desc" rows="3"></textarea>
+          </div>
+        </div>
+        <fieldset class="img-frame">
+          <legend>Product images</legend>
+          <p>Choose JPG, JPEG or PNG files. Only the first image is required.</p>
+          <div class="media-frame">
+            <% ['one', 'two', 'three', 'four', 'five'].forEach(function (slot, index) { const number = index + 1; %>
+              <div class="upload-img-box">
+                <label for="product-image-<%= number %>">
+                  <img src="/img/upload.svg" class="<%= number %>" id="image-section-<%= number %>" alt="" />
+                  <span>Image <%= number %><% if (index === 0) { %> <span aria-hidden="true">*</span><% } %></span>
+                </label>
+                <input type="file" id="product-image-<%= number %>" name="productImages" class="image-<%= slot %>"
+                       <% if (index === 0) { %>required<% } %> onchange="previewFileHandler(this, <%= number %>)" />
+              </div>
+            <% }) %>
+          </div>
+          <input name="restaurantIid" class="restaurant-id" hidden />
+        </fieldset>
+        <div class="operation-buttons">
+          <button type="button" class="btn btn-danger" id="cancel-btn">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg>
+            Cancel
+          </button>
+          <button type="submit" class="btn btn-primary admin-primary" id="create-btn">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>
+            Create
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <section class="dishes-table" aria-labelledby="products-title">
+      <header class="list-heading">
+        <h2 id="products-title">Products</h2>
+        <span><%= data.length %> <%= data.length === 1 ? 'item' : 'items' %></span>
+      </header>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Menu products">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">No.</th>
+              <th scope="col">Product</th>
+              <th scope="col">Category</th>
+              <th scope="col">Size / Volume</th>
+              <th scope="col" class="number">Price</th>
+              <th scope="col" class="number">Stock</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% data.map(function (value, key) { %>
+              <tr>
+                <td><%= key+1 %></td>
+                <th scope="row"><%= value.productName %></th>
+                <td><%= ({ COFFEE: 'Coffee', TEA: 'Tea', DESSERT: 'Dessert', BAKERY: 'Bakery', COLD_DRINKS: 'Cold drinks', OTHER: 'Other', DRINKS: 'Drinks', DESERT: 'Dessert', DISH: 'Dish', SALAD: 'Salad' })[value.productCollection] || value.productCollection %></td>
+                <td>
+                  <% if (['COFFEE', 'TEA', 'COLD_DRINKS', 'DRINKS'].includes(value.productCollection) && !value.productTemperature && value.productVolume != null) { %>
+                    <%= value.productVolume %> L
+                  <% } else { %>
+                    <%= ({ SMALL: 'Small', NORMAL: 'Regular', LARGE: 'Large', SET: 'Set' })[value.productSize] || value.productSize %><% if (value.productTemperature) { %> · <%= ({ HOT: 'Hot', ICE: 'Ice', ICED: 'Ice', BOTH: 'Hot and ice' })[value.productTemperature] || value.productTemperature %><% } %>
+                  <% } %>
+                </td>
+                <td class="number"><%= value.productPrice %></td>
+                <td class="number"><%= value.productCount %></td>
+                <td>
+                  <select class="spec-select new-product-status" id="<%=value._id%>" aria-label="Status for <%= value.productName %>">
+                    <option value="PAUSE" <%= value.productStatus ==='PAUSE' ? 'selected': '' %>>PAUSE</option>
+                    <option value="PROSSESS" <%= ['PROSSESS', 'PROCESS'].includes(value.productStatus) ? 'selected': '' %>>PROCESS</option>
+                    <option value="DELETED" <%= ['DELETED', 'DELETE'].includes(value.productStatus) ? 'selected': '' %>>DELETE</option>
+                  </select>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <% if (!data.length) { %>
+        <p class="empty-menu">Your menu is empty. Choose <strong>New Product</strong> to add your first item.</p>
+      <% } %>
+    </section>
+  </main>
+  <script src="/js/products.js"></script>
+</body>
+<%- include('includes/footer') %>

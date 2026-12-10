@@ -308,3 +308,40 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Shared masthead for pages with admin navigation. */
+.admin-masthead {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+.admin-masthead .admin-nav {
+  width: min(100%, 1440px);
+  margin-inline: auto;
+  padding: 16px clamp(24px, 6vw, 96px);
+  border: 0;
+}
+.admin-masthead .nav { margin: 0; padding: 0; list-style: none; }
+.admin-masthead .nav-link {
+  font-size: .875rem;
+  text-decoration: none;
+}
+.admin-masthead .session-link { border: 1px solid var(--color-border); }
+.admin-masthead .session-link::after { content: none; }
+.admin-masthead .admin-identity { max-width: 20ch; overflow-wrap: anywhere; font-size: .875rem; }
+@media (max-width: 880px) {
+  .admin-masthead .admin-nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    padding-inline: clamp(16px, 4vw, 32px);
+  }
+  .admin-masthead .brand-logo { width: 148px; }
+  .admin-masthead .nav { grid-row: 2; grid-column: 1 / -1; gap: 4px; }
+  .admin-masthead .admin-account { grid-row: 1; grid-column: 2; }
+  .admin-masthead .nav-link { gap: 6px; padding-inline: 10px; }
+  .admin-masthead .nav-link .icon { width: 17px; height: 17px; }
+  .admin-masthead .admin-identity { max-width: 8ch; }
+}
+@media (max-width: 480px) {
+  .admin-masthead .admin-identity { display: none; }
+}

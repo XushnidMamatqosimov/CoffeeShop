@@ -1,0 +1,199 @@
+{
+  "auditReportVersion": 2,
+  "vulnerabilities": {
+    "@types/connect-mongodb-session": {
+      "name": "@types/connect-mongodb-session",
+      "severity": "critical",
+      "isDirect": true,
+      "via": [
+        "mongodb"
+      ],
+      "effects": [],
+      "range": ">=2.4.3",
+      "nodes": [
+        "node_modules/@types/connect-mongodb-session"
+      ],
+      "fixAvailable": {
+        "name": "@types/connect-mongodb-session",
+        "version": "2.4.2",
+        "isSemVerMajor": true
+      }
+    },
+    "connect-mongodb-session": {
+      "name": "connect-mongodb-session",
+      "severity": "critical",
+      "isDirect": true,
+      "via": [
+        "mongodb"
+      ],
+      "effects": [],
+      "range": ">=2.3.0",
+      "nodes": [
+        "node_modules/connect-mongodb-session"
+      ],
+      "fixAvailable": {
+        "name": "connect-mongodb-session",
+        "version": "2.2.0",
+        "isSemVerMajor": true
+      }
+    },
+    "minimatch": {
+      "name": "minimatch",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1244623,
+          "name": "minimatch",
+          "dependency": "minimatch",
+          "title": "minimatch has potential denial of service via globparts amplification",
+          "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-405"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": ">=7.0.0 <11.0.1"
+        },
+        {
+          "source": 1251034,
+          "name": "minimatch",
+          "dependency": "minimatch",
+          "title": "minimatch: minimatch.escape() output matches more or less than the literal input",
+          "url": "https://github.com/advisories/GHSA-c859-jr93-m5j4",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-116"
+          ],
+          "cvss": {
+            "score": 5.4,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:N"
+          },
+          "range": ">=7.4.0 <=11.0.7"
+        }
+      ],
+      "effects": [
+        "nodemon"
+      ],
+      "range": "7.0.0 - 11.0.7",
+      "nodes": [
+        "node_modules/minimatch"
+      ],
+      "fixAvailable": {
+        "name": "nodemon",
+        "version": "3.1.11",
+        "isSemVerMajor": true
+      }
+    },
+    "mongodb": {
+      "name": "mongodb",
+      "severity": "critical",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1252398,
+          "name": "mongodb",
+          "dependency": "mongodb",
+          "title": "MongoDB Node.js driver SRV validation can redirect database traffic outside the expected domain",
+          "url": "https://github.com/advisories/GHSA-qmhq-mh7j-xr7c",
+          "severity": "critical",
+          "cwe": [
+            "CWE-180"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": ">=3.3.3 <7.8.0"
+        }
+      ],
+      "effects": [
+        "@types/connect-mongodb-session",
+        "connect-mongodb-session"
+      ],
+      "range": ">=3.3.3 <7.8.0",
+      "nodes": [
+        "node_modules/@types/connect-mongodb-session/node_modules/mongodb",
+        "node_modules/connect-mongodb-session/node_modules/mongodb"
+      ],
+      "fixAvailable": {
+        "name": "connect-mongodb-session",
+        "version": "2.2.0",
+        "isSemVerMajor": true
+      }
+    },
+    "nodemon": {
+      "name": "nodemon",
+      "severity": "moderate",
+      "isDirect": true,
+      "via": [
+        "minimatch"
+      ],
+      "effects": [],
+      "range": ">=3.1.12",
+      "nodes": [
+        "node_modules/nodemon"
+      ],
+      "fixAvailable": {
+        "name": "nodemon",
+        "version": "3.1.11",
+        "isSemVerMajor": true
+      }
+    },
+    "uuid": {
+      "name": "uuid",
+      "severity": "moderate",
+      "isDirect": true,
+      "via": [
+        {
+          "source": 1119441,
+          "name": "uuid",
+          "dependency": "uuid",
+          "title": "uuid: Missing buffer bounds check in v3/v5/v6 when buf is provided",
+          "url": "https://github.com/advisories/GHSA-w5hq-g745-h8pq",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-787",
+            "CWE-1285"
+          ],
+          "cvss": {
+            "score": 7.5,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N"
+          },
+          "range": "<11.1.1"
+        }
+      ],
+      "effects": [],
+      "range": "<11.1.1",
+      "nodes": [
+        "node_modules/uuid"
+      ],
+      "fixAvailable": {
+        "name": "uuid",
+        "version": "14.0.3",
+        "isSemVerMajor": true
+      }
+    }
+  },
+  "metadata": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 3,
+      "high": 0,
+      "critical": 3,
+      "total": 6
+    },
+    "dependencies": {
+      "prod": 156,
+      "dev": 95,
+      "optional": 46,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 275
+    }
+  }
+}

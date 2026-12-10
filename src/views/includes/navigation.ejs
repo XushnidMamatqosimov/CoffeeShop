@@ -1,0 +1,43 @@
+<header class="admin-masthead">
+  <nav class="navigation-menu admin-nav" aria-label="Administration">
+    <img class="brand-logo" src="/img/coffeeshop-logo.svg" alt="CoffeeShop" width="245" height="55" />
+    <ul class="nav">
+      <li class="nav-item">
+        <a class="nav-link<%= activePage === 'home' ? ' active' : '' %>" href="<%= activePage === 'home' ? '/admin' : '/admin/' %>" <% if (activePage === 'home') { %>aria-current="page"<% } %>>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9"/></svg>
+          Home
+        </a>
+      </li>
+      <% if (signedIn) { %>
+        <li class="nav-item">
+          <a class="nav-link<%= activePage === 'products' ? ' active' : '' %>" href="/admin/product/all" <% if (activePage === 'products') { %>aria-current="page"<% } %>>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-5 9 5v10l-9 5-9-5Zm0 0 9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg>
+            Products
+          </a>
+        </li>
+        <li class="nav-item"><a class="nav-link<%= activePage === 'users' ? ' active' : '' %>" href="/admin/user/all" <% if (activePage === 'users') { %>aria-current="page"<% } %>>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2m0-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 4 5"/></svg>
+          Users
+        </a></li>
+      <% } else { %>
+        <li class="nav-item"><a class="nav-link" href="/admin/signup">Sign up</a></li>
+      <% } %>
+    </ul>
+    <div class="admin-account">
+      <% if (signedIn) { %>
+        <% if (typeof member !== 'undefined' && member && member.memberNick) { %>
+          <span class="admin-identity"><%= member.memberNick %></span>
+        <% } %>
+        <a class="nav-link session-link" href="/admin/logout" <% if (activePage === 'users') { %>onclick="return confirm('Do you really want to logout?')"<% } else { %>onclick="return confirm('Do you want to logout?')"<% } %>>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6m-1-8h12m-4-4 4 4-4 4"/></svg>
+          Logout
+        </a>
+      <% } else { %>
+        <a class="nav-link session-link" href="/admin/login">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v16h-6M3 12h12m-4-4 4 4-4 4"/></svg>
+          Sign in
+        </a>
+      <% } %>
+    </div>
+  </nav>
+</header>

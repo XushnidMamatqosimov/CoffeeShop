@@ -10,12 +10,12 @@ import { shapeIntMogooseObjectId } from "../libs/config";
 import ViewService from "./View.service";
 import { ViewInput } from "../libs/types/view";
 import { ViewGroup } from "../libs/enums/viewEnum";
-import { ObjectId } from "mongoose";
+
 
 
 const productFields = [
   "productStatus", "productCollection", "productName", "productPrice", "productCount",
-  "productSize", "productVolume", "productDesc", "productImages", "productViews",
+  "productSize", "productVolume", "productTemperature", "productDesc", "productImages", "productViews",
 ] as const;
 
 
@@ -36,6 +36,7 @@ function normalizeProductInput(input: unknown, creating: boolean): Record<string
   for (const field of productFields) {
     if (input[field] !== undefined) result[field] = input[field];
   }
+  if (input.productTemperature === 'BOTH') throw invalidInput();
   const hasCount = Object.prototype.hasOwnProperty.call(input, "productCount");
   const hasAlias = Object.prototype.hasOwnProperty.call(input, "productLeftCount");
   if (creating && !hasCount && !hasAlias) throw invalidInput();
@@ -92,7 +93,7 @@ class ProductService {
     return result;
   }
 
-  public async getProduct(memberId: ObjectId | null, id: string): Promise<Product> {
+  public async getProduct(memberId: Types.ObjectId | null, id: string): Promise<Product> {
     const productId = shapeIntMogooseObjectId(id);
     //user login bolmagan user bolsa
     let result = await this.productModel

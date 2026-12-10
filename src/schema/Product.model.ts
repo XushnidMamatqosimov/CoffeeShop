@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { ProductCollection, ProductSize, ProductStatus, ProductVolume } from "../libs/enums/productEnum";
+import { ProductCollection, ProductSize, ProductStatus, ProductTemperature, ProductVolume } from "../libs/enums/productEnum";
 
 const { Schema } = mongoose;
 
@@ -42,6 +42,11 @@ const productSchema = new Schema(
             type: Number,
             enum: ProductVolume,
             default: ProductVolume.ONE
+        },
+
+        productTemperature: {
+            type: String,
+            enum: ProductTemperature,
         },
 
         productDesc: {

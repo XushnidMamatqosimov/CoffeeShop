@@ -6,16 +6,15 @@ import { MemberStatus, MemberType } from "../enums/memberTypeEnum";
 
 // DTO malumotlarni tashib yuradi
 export interface Member{
-    status: any;
     _id: Types.ObjectId | string;
     memberNick: string;
     memberPhone: string;
     memberPassword?: string;
     memberType: MemberType;
     memberStatus: MemberStatus;
-    memberAddress: string;
-    memberDesc?: string;
-    memberImage?: string;
+    memberAddress?: string | null;
+    memberDesc?: string | null;
+    memberImage?: string | null;
     memberPoints: number;
     createdAt: Date;
     updatedAt: Date;

@@ -14,6 +14,8 @@ export enum Message {
     SOMETHING_WENT_WRONG = "Something went wrong!",
     NO_DATA_FOUND = "No data is found!",
     CREATE_FAILED = "Create is failed",
+    ADMIN_ALREADY_EXISTS = "An administrator account already exists. Please sign in.",
+    ADMIN_SESSION_FAILED = "Account created, but sign in failed. Please sign in using your new account.",
     UPDATE_FAILED = "Update is failed",
     INVALID_INPUT = "Invalid request input",
 

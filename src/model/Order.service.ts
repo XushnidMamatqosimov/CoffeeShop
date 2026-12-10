@@ -5,7 +5,7 @@ import { Order, OrderInquiry, OrderItemInput, OrderUpdateInput } from "../libs/t
 import OrderModel from "../schema/Order.model";
 import OrderItemModel from "../schema/OrderItem.model";
 import { Message } from "../libs/Errors";
-import { ObjectId } from "mongoose";
+import { Types } from "mongoose";
 import { OrderStatus } from "../libs/enums/orderEnum";
 import MemberService from "./Member.service";
 
@@ -96,7 +96,7 @@ class OrderService {
    
   }
 
-  private async recordOrderItem(orderId: ObjectId, input: OrderItemInput[]): Promise<void> {
+  private async recordOrderItem(orderId: Types.ObjectId, input: OrderItemInput[]): Promise<void> {
     const promisedList = input.map(async (item: OrderItemInput) => {
       item.orderId = orderId;
       item.productId = shapeIntMogooseObjectId(item.productId);

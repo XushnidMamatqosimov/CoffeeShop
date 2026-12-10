@@ -13,12 +13,23 @@ export enum ProductVolume {
     ONE_POINT_FIVE = 1.5,
     TWO = 2,
 }
+export enum ProductTemperature {
+    HOT = "HOT",
+    ICE = "ICE",
+    ICED = "ICED",
+    BOTH = "BOTH",
+}
 export enum ProductStatus{
     PAUSE = "PAUSE",
     PROSSESS = "PROSSESS",
     DELETED = "DELETED",
 }
 export enum ProductCollection {
+    COFFEE = "COFFEE",
+    TEA = "TEA",
+    DESSERT = "DESSERT",
+    BAKERY = "BAKERY",
+    COLD_DRINKS = "COLD_DRINKS",
     DISH = "DISH",
     SALAD = "SALAD",
     DRINKS = "DRINKS",

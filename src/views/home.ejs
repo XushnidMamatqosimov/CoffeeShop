@@ -1,0 +1,38 @@
+<%- include('includes/header', { pageStyle: 'home' }) %>
+<body class="home-container">
+  <%- include('includes/navigation', { activePage: 'home', signedIn: !!member }) %>
+  <main class="welcome">
+    <div class="welcome-copy">
+      <p class="welcome-tagline">Brewed with care.</p>
+      <h1>Welcome to your <em>coffee house.</em></h1>
+      <% if(!member) { %>
+        <p class="welcome-intro">Sign in to look after your menu and customers, or create an administrator account to get started.</p>
+        <div class="welcome-actions">
+          <a class="admin-primary" href="/admin/login">Sign in
+            <svg class="icon" aria-hidden="true"><use href="/img/interface-icons.svg#arrow-right"/></svg>
+          </a>
+          <a class="welcome-secondary" href="/admin/signup">Create account</a>
+        </div>
+      <% } else { %>
+        <p class="welcome-intro">Look after your menu and the people who visit your coffee shop.</p>
+        <div class="workspace-links">
+          <a href="/admin/product/all">
+            <svg class="workspace-icon icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h14v4a7 7 0 0 1-14 0zm14 1h2a3 3 0 0 1 0 6h-2M2 21h17M7 5V3m5 2V2"/></svg>
+            <span><strong>Product management</strong><small>Edit the menu and product availability.</small></span>
+            <svg class="icon" aria-hidden="true"><use href="/img/interface-icons.svg#arrow-right"/></svg>
+          </a>
+          <a href="/admin/user/all">
+            <svg class="workspace-icon icon" aria-hidden="true"><use href="/img/interface-icons.svg#user"/></svg>
+            <span><strong>User management</strong><small>Review customer accounts and access.</small></span>
+            <svg class="icon" aria-hidden="true"><use href="/img/interface-icons.svg#arrow-right"/></svg>
+          </a>
+        </div>
+      <% } %>
+    </div>
+    <div class="welcome-art">
+      <img src="/img/morning-coffee.svg" width="600" height="530" alt="" />
+    </div>
+  </main>
+  <script src="/js/home.js"></script>
+</body>
+<%- include('includes/footer') %>

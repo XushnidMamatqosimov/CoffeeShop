@@ -87,7 +87,7 @@ class MemberService {
         return topUsers;
     }
 
-    public async addUserPoint(member: Member, point: number): Promise<Member> {
+    public async addUserPoint(member: Member, point: number): Promise<Member | null> {
         
         const memberId = shapeIntMogooseObjectId(member._id);
 
@@ -102,14 +102,17 @@ class MemberService {
     public async processSignup(input: unknown): Promise<Member> {
         const newMember = buildMemberInput(input, MemberType.COFFEESHOP);
         const exist = await this.memberModel.findOne({ memberType: MemberType.COFFEESHOP }).exec();
-        if (exist) throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
+        if (exist) throw new Errors(HttpCode.BAD_REQUEST, Message.ADMIN_ALREADY_EXISTS);
         const salt = await bcrypt.genSalt();
         newMember.memberPassword = await bcrypt.hash(newMember.memberPassword, salt);
         try {
             const result = await this.memberModel.create(newMember);
             return sanitizeMember(result.toObject());
-        } catch {
-            throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
+        } catch (error) {
+            if (isRecord(error) && error.code === 11000) {
+                throw new Errors(HttpCode.BAD_REQUEST, Message.USED_NICK_PHONE);
+            }
+            throw error;
         }
     }
 
