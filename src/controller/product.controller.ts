@@ -5,14 +5,28 @@ import { AdminRequest, UserRequest } from "../libs/types/member";
 import ProductService from "../model/Product.service";
 import { ProductInput, ProductInquiry } from "../libs/types/product";
 import { ProductCollection } from "../libs/enums/productEnum";
-import { shapeIntMogooseObjectId } from "../libs/config";
+import { Types } from "mongoose";
+import { invalidInput } from "../libs/utils/member";
 
 const productService = new ProductService();
 
 const productController: T = {};
 
+function requestMemberId(req: UserRequest): Types.ObjectId | null {
+  if (!req.member) return null;
+  const id = req.member._id;
+  if (id instanceof Types.ObjectId) return id;
+  if (typeof id !== "string" || !/^[a-f\d]{24}$/i.test(id)) throw new Errors(HttpCode.UNAUTHORIZED, Message.NOT_AUTHENTICATED);
+  return new Types.ObjectId(id);
+}
+
+function requestProductId(id: unknown): string {
+  if (typeof id !== "string" || !/^[a-f\d]{24}$/i.test(id)) throw invalidInput();
+  return id;
+}
+
 // ** SPA ** //
-productController.getProducts = async (req: Request, res: Response) => {
+productController.getProducts = async (req: UserRequest, res: Response) => {
   try {
     console.log("getProducts");
     const { order, limit, page, productCollection, search } = req.query;
@@ -28,12 +42,14 @@ productController.getProducts = async (req: Request, res: Response) => {
       inquiry.search = String(search);
     }
     console.log("serviga jonayabdi");
-    const products = await productService.getProducts(inquiry);
+    const memberId = requestMemberId(req);
+    if (memberId) await productService.requireEligibleMember(memberId);
+    const products = await productService.getProducts(inquiry, memberId);
+    res.set("Cache-Control", "private, no-store");
     console.log("servicedan qaytdi");
 
     res.status(HttpCode.OK).json({ products });
   } catch (err) {
-    console.log("GetProducts: ", err);
     if (err instanceof Errors) res.status(err.code).json(err);
     else res.status(Errors.standard.code).json(Errors.standard);
   }
@@ -42,36 +58,42 @@ productController.getProducts = async (req: Request, res: Response) => {
 productController.getProduct = async (req: UserRequest, res: Response) => {
   try {
     console.log("getProduct");
-    const { productId } = req.params;
-    if (typeof productId !== "string") {
-      res.status(400).json({
-        message: "productId bitta string bo‘lishi kerak",
-      });
-      return;
-    }
-
-    const rawMemberId = req.member?._id;
-    const memberId =
-      rawMemberId == null
-        ? null
-        : typeof rawMemberId === "string"
-          ? shapeIntMogooseObjectId(rawMemberId)
-          : rawMemberId;
-    const result = await productService.getProduct(memberId, productId);
-
-    if(req.member){
-      console.log("member info: ", req.member);
-    } else{
-      console.log("req ichida member");
-    }
+    const productId = requestProductId(req.params.productId);
+    const result = await productService.getProduct(requestMemberId(req), productId);
+    res.set("Cache-Control", "private, no-store");
 
     res.status(HttpCode.OK).json({ result });
   } catch (err) {
-    console.log("GetProducts: ", err);
     if (err instanceof Errors) res.status(err.code).json(err);
     else res.status(Errors.standard.code).json(Errors.standard);
   }
 }
+
+productController.likeProduct = async (req: UserRequest, res: Response) => {
+  try {
+    const productId = requestProductId(req.params.productId);
+    const memberId = requestMemberId(req);
+    if (!memberId) throw new Errors(HttpCode.UNAUTHORIZED, Message.NOT_AUTHENTICATED);
+    const result = await productService.likeProduct(memberId, productId);
+    res.set("Cache-Control", "private, no-store").status(HttpCode.OK).json({ result });
+  } catch (err) {
+    if (err instanceof Errors) res.status(err.code).json(err);
+    else res.status(Errors.standard.code).json(Errors.standard);
+  }
+};
+
+productController.unlikeProduct = async (req: UserRequest, res: Response) => {
+  try {
+    const productId = requestProductId(req.params.productId);
+    const memberId = requestMemberId(req);
+    if (!memberId) throw new Errors(HttpCode.UNAUTHORIZED, Message.NOT_AUTHENTICATED);
+    const result = await productService.unlikeProduct(memberId, productId);
+    res.set("Cache-Control", "private, no-store").status(HttpCode.OK).json({ result });
+  } catch (err) {
+    if (err instanceof Errors) res.status(err.code).json(err);
+    else res.status(Errors.standard.code).json(Errors.standard);
+  }
+};
 
 // ** SSR ** //
 productController.getAllProducts = async (req: AdminRequest, res: Response) => {

@@ -22,8 +22,10 @@ router.post("/member/update",
 router.get("/member/top-users", memberController.getTopUsers);
 
 /** Product **/
-router.get("/product/all", productController.getProducts);
+router.get("/product/all", memberController.retrieveAuth, productController.getProducts);
 router.get("/product/:productId", memberController.retrieveAuth, productController.getProduct)
+router.post("/product/:productId/like", memberController.verifyAuth, productController.likeProduct);
+router.delete("/product/:productId/like", memberController.verifyAuth, productController.unlikeProduct);
 
 /** Order **/
 router.post("/order/create", 

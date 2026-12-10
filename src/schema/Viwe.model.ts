@@ -19,7 +19,10 @@ const viewSchema = new Schema({
   },
 
 },
-  { timestamps: true }
+  { timestamps: true, autoIndex: false, autoCreate: false }
 );
+
+viewSchema.index({ memberId: 1, viewGroup: 1, viewRefId: 1 }, { unique: true });
+viewSchema.index({ viewGroup: 1, viewRefId: 1 });
 
 export default mongoose.model("View", viewSchema);

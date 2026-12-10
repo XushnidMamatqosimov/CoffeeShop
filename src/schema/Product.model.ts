@@ -59,8 +59,12 @@ const productSchema = new Schema(
         },
 
         productViews: {
-            type: Number,
-            default: 0,
+            type: Number, default: 0, min: 0,
+            validate: { validator: Number.isSafeInteger, message: "productViews must be a safe integer" },
+        },
+        productLikes: {
+            type: Number, default: 0, min: 0,
+            validate: { validator: Number.isSafeInteger, message: "productLikes must be a safe integer" },
         }
     },
     {timestamps: true} // update, create

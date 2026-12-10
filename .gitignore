@@ -60,4 +60,8 @@ id_ecdsa
 id_ed25519
 
 secure tXt
-tests
+**/tests/
+!/tests/
+/tests/*
+!/tests/engagement.test.cjs
+!/tests/engagement-recovery.test.cjs

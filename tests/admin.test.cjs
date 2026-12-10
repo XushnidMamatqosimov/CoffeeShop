@@ -323,3 +323,12 @@ test('the product-status browser handler remains compatible with the actual upda
     assert.deepEqual(browser.alerts, []);
     assert.equal(browser.blurred(), true);
 });
+
+test('ordinary product updates cannot overwrite engagement fields', async t => {
+    t.mock.method(ProductModel, 'findOneAndUpdate', (filter, update) => {
+        assert.deepEqual(update, { $set: { productCount: 4 } });
+        return query(document());
+    });
+    await service.updateProduct(ID, { productCount: 4, productViews: 100, productLikes: 100, isLiked: true });
+    await assert.rejects(service.updateProduct(ID, { productViews: 100 }), expectCode(400));
+});

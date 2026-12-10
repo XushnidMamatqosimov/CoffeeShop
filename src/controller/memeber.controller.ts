@@ -1,3 +1,4 @@
+import { JsonWebTokenError } from "jsonwebtoken";
 import { T } from "../libs/types/common";
 import { NextFunction, Request, Response } from "express";
 import MemberService from "../model/Member.service";
@@ -134,7 +135,8 @@ memberController.verifyAuth = async (req: UserRequest, res: Response, next: Next
     next();
   } catch (error) {
     logMemberError("Error, VerifyAuth", error);
-    if (error instanceof Errors) res.status(error.code).json(error);
+    if (error instanceof JsonWebTokenError) res.status(HttpCode.UNAUTHORIZED).json(new Errors(HttpCode.UNAUTHORIZED, Message.NOT_AUTHENTICATED));
+    else if (error instanceof Errors) res.status(error.code).json(error);
     else res.status(Errors.standard.code).json(Errors.standard);
   }
 }

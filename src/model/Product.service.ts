@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { ClientSession } from "mongoose";
 import Errors, { HttpCode, Message } from "../libs/Errors";
 import { ProductStatus } from "../libs/enums/productEnum";
 import { Product, ProductInquiry } from "../libs/types/product";
@@ -6,16 +6,21 @@ import { invalidInput, isRecord } from "../libs/utils/member";
 import ProductModel from "../schema/Product.model";
 import { T } from "../libs/types/common";
 import { Types } from "mongoose";
-import { shapeIntMogooseObjectId } from "../libs/config";
 import ViewService from "./View.service";
-import { ViewInput } from "../libs/types/view";
 import { ViewGroup } from "../libs/enums/viewEnum";
+import { LikeGroup } from "../libs/enums/likeEnum";
+import { ProductLikeResult } from "../libs/types/like";
+import LikeService from "./Like.service";
+import MemberModel from "../schema/Member.model";
+import { MemberStatus } from "../libs/enums/memberTypeEnum";
+import ViewModel from "../schema/Viwe.model";
+import LikeModel from "../schema/Like.model";
 
 
 
 const productFields = [
   "productStatus", "productCollection", "productName", "productPrice", "productCount",
-  "productSize", "productVolume", "productTemperature", "productDesc", "productImages", "productViews",
+  "productSize", "productVolume", "productTemperature", "productDesc", "productImages",
 ] as const;
 
 
@@ -58,14 +63,16 @@ function normalizeProductInput(input: unknown, creating: boolean): Record<string
 class ProductService {
   private readonly productModel;
   private viewService;
+  private likeService;
 
   constructor() {
     this.productModel = ProductModel;
     this.viewService = new ViewService();
+    this.likeService = new LikeService();
   }
 
   // SPA //
-  public async getProducts(inquiry: ProductInquiry): Promise<Product[]> {
+  public async getProducts(inquiry: ProductInquiry, memberId: Types.ObjectId | null = null): Promise<Product[]> {
     console.log("servicega keldi");
     const match: T = { productStatus: ProductStatus.PROSSESS }
 
@@ -90,48 +97,115 @@ class ProductService {
 
     if (result.length === 0) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
     console.log("serviceda validationlardan otdi");
-    return result;
+    const liked = memberId ? await this.likeService.likedProducts(memberId, result.map(p => p._id)) : new Set<string>();
+    return result.map(p => ({ ...p, productLikes: p.productLikes ?? 0, isLiked: liked.has(p._id.toString()) }));
+  }
+
+  private productId(id: unknown): Types.ObjectId {
+    if (typeof id !== "string" || !/^[a-f\d]{24}$/i.test(id)) throw invalidInput();
+    return new Types.ObjectId(id);
+  }
+
+  public async requireEligibleMember(memberId: Types.ObjectId, session?: ClientSession): Promise<void> {
+    const member = await MemberModel.exists({ _id: memberId, memberStatus: MemberStatus.ACTIVE }).session(session ?? null);
+    if (!member) throw new Errors(HttpCode.FORBIDDIN, Message.BLOCKED_USER);
+  }
+
+  // Schema auto-indexing is disabled; never write until data and indexes have been reviewed.
+  private async requireEngagementReady(): Promise<void> {
+    if (process.env.B18_ENGAGEMENT_READY !== "true") throw new Error("Engagement migration and index verification required");
+    for (const [model, keys] of [
+      [ViewModel, ["memberId", "viewGroup", "viewRefId"]],
+      [LikeModel, ["memberId", "likeGroup", "likeRefId"]],
+    ] as const) {
+      const indexes = await model.collection.indexes();
+      if (!indexes.some(index => index.unique === true && !index.partialFilterExpression && !index.sparse &&
+        Object.keys(index.key).length === keys.length && keys.every((key, i) => Object.keys(index.key)[i] === key && index.key[key] === 1))) {
+        throw new Error("Required engagement unique index is missing");
+      }
+    }
+  }
+
+  private async transact<T>(work: (session: ClientSession) => Promise<T>): Promise<T> {
+    await this.requireEngagementReady();
+    for (let attempt = 0; attempt < 30; attempt++) {
+      const session = await mongoose.startSession();
+      try {
+        let value: T | undefined;
+        await session.withTransaction(async () => { value = await work(session); });
+        if (value === undefined) throw new Error("Transaction returned no result");
+        return value;
+      } catch (error) {
+        // A concurrent upsert can lose the unique-index race after its snapshot was taken.
+        const conflict = error as { code?: number; keyPattern?: Record<string, number> };
+        const keys = conflict.keyPattern && Object.keys(conflict.keyPattern).sort().join(",");
+        if (conflict.code !== 11000 || !["likeGroup,likeRefId,memberId", "memberId,viewGroup,viewRefId"].includes(keys ?? "") || attempt === 29) throw error;
+      } finally {
+        await session.endSession();
+      }
+    }
+    throw new Error("Engagement transaction retry limit reached");
+  }
+
+  private counter(value: unknown): number {
+    if (value === undefined) return 0; // Only enabled after an audit confirms no missing historical counts.
+    if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) throw new Error("Engagement counter requires reconciliation");
+    return value;
   }
 
   public async getProduct(memberId: Types.ObjectId | null, id: string): Promise<Product> {
-    const productId = shapeIntMogooseObjectId(id);
-    //user login bolmagan user bolsa
-    let result = await this.productModel
-      .findOne({
-        _id: productId,
-        productStatus: ProductStatus.PROSSESS
-      }).exec();
-    if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
-
-    // user login bolgan user bolsa;
-    if (memberId) {
-      //checkExistence
-      const input: ViewInput = {
-        memberId: memberId, viewRefId: productId, viewGroup: ViewGroup.PRODUCT
-      }
-      const existView = await this.viewService.checkViewExistence(input);
-
-      if (!existView) {
-        //insert view
-        console.log("Planning to insert new View");
-        await this.viewService.insertMemberView(input);
-
-        //increase viewCount
-        result = await this.productModel
-          .findByIdAndUpdate(
-            productId, { $inc: { productViews: +1 } }, { new: true }
-          ).exec();
-
-        // update natijasi null bo‘lishini tekshirish.
-        if (!result) {
-          throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
-        }
-      }
+    const productId = this.productId(id);
+    if (!memberId) {
+      const product = await this.productModel.findOne({ _id: productId, productStatus: ProductStatus.PROSSESS }).lean().exec();
+      if (!product) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+      return { ...product, productLikes: this.counter(product.productLikes), isLiked: false };
     }
-
-    return result;
+    return this.transact(async session => {
+      await this.requireEligibleMember(memberId, session);
+      let product = await this.productModel.findOne({ _id: productId, productStatus: ProductStatus.PROSSESS }).session(session).lean().exec();
+      if (!product) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+      const created = await this.viewService.insertMemberView({ memberId, viewRefId: productId, viewGroup: ViewGroup.PRODUCT }, session);
+      if (created) {
+        const count = this.counter(product.productViews);
+        if (count >= Number.MAX_SAFE_INTEGER) throw new Error("View counter requires reconciliation");
+        product = await this.productModel.findOneAndUpdate(
+          { _id: productId, productStatus: ProductStatus.PROSSESS, productViews: product.productViews === undefined ? { $exists: false } : count },
+          { $inc: { productViews: 1 } }, { returnDocument: "after", session }).lean().exec();
+        if (!product) throw new Error("View counter update failed");
+      }
+      const liked = await this.likeService.checkLikeExistence({ memberId, likeGroup: LikeGroup.PRODUCT, likeRefId: productId }, session);
+      return { ...product, productLikes: this.counter(product.productLikes), isLiked: !!liked };
+    });
   }
 
+  public async likeProduct(memberId: Types.ObjectId, id: string): Promise<ProductLikeResult> {
+    return this.changeLike(memberId, id, true);
+  }
+
+  public async unlikeProduct(memberId: Types.ObjectId, id: string): Promise<ProductLikeResult> {
+    return this.changeLike(memberId, id, false);
+  }
+
+  private async changeLike(memberId: Types.ObjectId, id: string, like: boolean): Promise<ProductLikeResult> {
+    const productId = this.productId(id);
+    return this.transact(async session => {
+      await this.requireEligibleMember(memberId, session);
+      const product = await this.productModel.findOne({ _id: productId, ...(like ? { productStatus: ProductStatus.PROSSESS } : {}) }).session(session).lean().exec();
+      if (!product) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+      const input = { memberId, likeGroup: LikeGroup.PRODUCT, likeRefId: productId };
+      const changed = like ? await this.likeService.insertMemberLike(input, session) : await this.likeService.deleteMemberLike(input, session);
+      let count = this.counter(product.productLikes);
+      if (changed) {
+        if ((!like && count === 0) || (like && count >= Number.MAX_SAFE_INTEGER)) throw new Error("Like counter requires reconciliation");
+        const updated = await this.productModel.findOneAndUpdate(
+          { _id: productId, ...(like ? { productStatus: ProductStatus.PROSSESS } : {}), productLikes: product.productLikes === undefined ? { $exists: false } : count },
+          { $inc: { productLikes: like ? 1 : -1 } }, { returnDocument: "after", session }).lean().exec();
+        if (!updated) throw new Error("Like counter update failed");
+        count = this.counter(updated.productLikes);
+      }
+      return { productId: id, productLikes: count, isLiked: like };
+    });
+  }
 
   // SSR //
   public async getAllProducts(): Promise<Product[]> {

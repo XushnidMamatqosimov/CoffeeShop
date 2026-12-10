@@ -14,7 +14,6 @@ export interface ProductInput {
     productTemperature?: ProductTemperature | null;
     productDesc?: string | null;
     productImages?: string[];
-    productViews?: number;
     
 }
 
@@ -32,6 +31,8 @@ export interface Product {
     productDesc?: string | null;
     productImages: string[];
     productViews: number;
+    productLikes: number;
+    isLiked?: boolean;
     createdAt: Date;
     updatedAt: Date;
 }
@@ -47,7 +48,6 @@ export interface ProductUpdateInput {
     productTemperature?: ProductTemperature | null;
     productDesc?: string | null;
     productImages?: string[];
-    productViews?: number;
 }
 
 export interface ProductInquiry{

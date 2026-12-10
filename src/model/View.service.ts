@@ -1,32 +1,17 @@
-import Errors, { HttpCode, Message } from "../libs/Errors";
-import { View, ViewInput } from "../libs/types/view";
+import { ClientSession } from "mongoose";
+import { ViewInput } from "../libs/types/view";
 import ViewModel from "../schema/Viwe.model";
+
 class ViewService {
-  private readonly viewModel;
+  private readonly viewModel = ViewModel;
 
-  constructor() {
-    this.viewModel = ViewModel;
+  public checkViewExistence(input: ViewInput, session?: ClientSession) {
+    return this.viewModel.findOne(input).session(session ?? null).exec();
   }
 
-  public async checkViewExistence(input: ViewInput): Promise<View | null> {
-    const isViewed = await this.viewModel
-      .findOne({
-        memberId: input.memberId,
-        viewRefId: input.viewRefId
-      }).exec();
-
-    return isViewed;
+  public async insertMemberView(input: ViewInput, session: ClientSession): Promise<boolean> {
+    const result = await this.viewModel.updateOne(input, { $setOnInsert: input }, { upsert: true, session }).exec();
+    return result.upsertedCount === 1;
   }
-
-  public async insertMemberView(input: ViewInput): Promise<View> {
-    try {
-      return await this.viewModel.create(input);
-    } catch (err) {
-      console.log("Error, checkMemberView: ", err);
-      throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
-    }
-  }
-
 }
-
 export default ViewService;
