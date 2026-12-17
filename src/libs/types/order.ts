@@ -7,6 +7,12 @@ export interface OrderItem {
     _id: ObjectId;
     itemQuantity: number;
     itemPrice: number;
+    variantId?: ObjectId;
+    variantName?: string;
+    variantSize?: string;
+    variantVolume?: number;
+    variantType?: string;
+    productName?: string;
     productId: ObjectId;
     orderId?: ObjectId;
     createdAt: Date;
@@ -28,7 +34,8 @@ export interface Order {
 
 export interface OrderItemInput {
     itemQuantity: number;
-    itemPrice: number;
+    itemPrice?: number;
+    variantId?: ObjectId;
     productId: ObjectId;
     orderId?: ObjectId;
 }

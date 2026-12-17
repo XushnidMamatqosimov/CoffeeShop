@@ -1,3 +1,4 @@
+import "multer";
 import { Request, Response } from "express";
 import Errors, { HttpCode, Message } from "../libs/Errors";
 import { T } from "../libs/types/common";
@@ -114,18 +115,15 @@ productController.createNewProduct = async (req: AdminRequest, res: Response) =>
     console.log("FILES:", req.files);
     console.log("create Prodoct method from productController");
     console.log(req.files)
-    if (!req.files?.length) {
-      throw new Errors(HttpCode.INTERNAL_SERVER_ERROR, Message.CREATE_FAILED);
-    }
+
 
     // reqning bodysida kelgan imglar arraydan bittalab ovolinayabdi
     const newProduct = { ...req.body };
-    newProduct.productImages = req.files?.map((ele) => {
-      return ele.path
-    })
+    newProduct.productImages = req.files?.map((ele) => ele.path) || [];
 
     // Schema chaqirilayabdi
-    await productService.createNewProduct(newProduct); // argument
+    const created = await productService.createNewProduct(newProduct);
+    if (req.accepts(["json", "html"]) === "json") { res.status(HttpCode.CREATED).json({ data: created }); return; }
 
     // FrontEnd uchun send bolayabdi
     res.send(
@@ -134,6 +132,7 @@ productController.createNewProduct = async (req: AdminRequest, res: Response) =>
   } catch (err) {
     console.log("Error: ", err);
     const message = err instanceof Errors ? err.message : Message.SOMETHING_WENT_WRONG;
+    if (req.accepts(["json", "html"]) === "json") { res.status(err instanceof Errors ? err.code : 500).json({ message }); return; }
     res.send(
       `<script> alert("${message}"); window.location.replace('/admin/product/all')</script>`
     );
@@ -147,7 +146,9 @@ productController.updateProduct = async (req: Request, res: Response) => {
     const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
 
     // servidedan kelayabdi;
-    const updatedProduct = await productService.updateProduct(id, req.body);
+    const body = { ...req.body };
+    if (Array.isArray(req.files) && req.files.length) body.productImages = req.files.map(file => file.path);
+    const updatedProduct = await productService.updateProduct(id, body);
 
     res.status(HttpCode.OK).json({ data: updatedProduct });
   } catch (err) {

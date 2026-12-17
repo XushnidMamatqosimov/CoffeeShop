@@ -1,0 +1,239 @@
+{
+  "date": "2026-12-15",
+  "environment": {
+    "node": "v26.8.1",
+    "npm": "11.19.0",
+    "server": "existing listener 5001; static 200",
+    "isolated_database": "temporary replica set on 27125; separate synthetic data",
+    "developer_database": "not inspected"
+  },
+  "build": {
+    "typecheck_exit": 0,
+    "build_exit": 0,
+    "warnings": []
+  },
+  "standard_tests": {
+    "exit": 0,
+    "total": 59,
+    "passed": 57,
+    "failed": 0,
+    "skipped": 2
+  },
+  "engagement_tests": {
+    "combined_exit": 1,
+    "passed": 9,
+    "failed": 0,
+    "cancelled": 1,
+    "reason": "recovery test timeout 60000ms",
+    "recovery_original_timeout_alone_exit": 1,
+    "recovery_180s_retry_exit": 0,
+    "recovery_180s_retry_passed": 1
+  },
+  "integration_matrix": {
+    "total": 32,
+    "counts": {
+      "PASS": 20,
+      "FAIL": 3,
+      "BLOCKED": 3,
+      "SKIPPED": 6
+    },
+    "tests": [
+      {
+        "id": "ENV-01",
+        "description": "isolated replica-set database and Express application",
+        "status": "PASS",
+        "evidence": "Connected to audit-only replica set and temporary Express listener"
+      },
+      {
+        "id": "ADMIN-01",
+        "description": "public EJS admin pages and static CSS",
+        "status": "PASS",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "ADMIN-02",
+        "description": "synthetic admin signup and login",
+        "status": "PASS",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "MEM-01",
+        "description": "synthetic registration, default type/status/points",
+        "status": "PASS",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "MEM-02",
+        "description": "duplicate nickname and phone and required input",
+        "status": "PASS",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "MEM-03",
+        "description": "login, member detail, and logout",
+        "status": "PASS",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "MEM-04",
+        "description": "multipart profile update and static PNG retrieval",
+        "status": "PASS",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "MEM-05",
+        "description": "coffee shop and empty top users",
+        "status": "PASS",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "ADMIN-03",
+        "description": "protected admin pages and product upload",
+        "status": "PASS",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "PRODUCT-01",
+        "description": "active product list, search, filtering, sorting and pagination",
+        "status": "PASS",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "PRODUCT-02",
+        "description": "empty product list uses frontend-compatible products array",
+        "status": "FAIL",
+        "evidence": "expected HTTP 200 with {products: []}, got 404\n\n404 !== 200\n"
+      },
+      {
+        "id": "PRODUCT-03",
+        "description": "anonymous detail and missing product",
+        "status": "PASS",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "ENG-01",
+        "description": "unique member views and persistence",
+        "status": "PASS",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "ENG-02",
+        "description": "like, unlike, repeat and member-specific persistence",
+        "status": "PASS",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "ORDER-01",
+        "description": "representative order totals and delivery",
+        "status": "PASS",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "ORDER-02",
+        "description": "multi-item order and aggregate retrieval",
+        "status": "PASS",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "ORDER-03",
+        "description": "demo payment, completion, cancellation and points",
+        "status": "PASS",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "ORDER-04",
+        "description": "repeat PROCESS transition does not award duplicate points",
+        "status": "FAIL",
+        "evidence": "points increased from 2 to 3 on repeated PROCESS\n\n3 !== 2\n"
+      },
+      {
+        "id": "ADMIN-04",
+        "description": "pause product removes it from customer list",
+        "status": "PASS",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "ADMIN-05",
+        "description": "admin member status update and logout",
+        "status": "PASS",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "UPLOAD-02",
+        "description": "JPEG profile upload, replacement and static retrieval",
+        "status": "PASS",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "PRODUCT-04",
+        "description": "multi-record filtering, sort order, and pagination",
+        "status": "PASS",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "PRICE-01",
+        "description": "basket decimal display agrees with backend",
+        "status": "FAIL",
+        "evidence": "For subtotal 99.99, backend total is 104.99 while basket formatting displays 105.0; for 100.01, 100.01 versus 100.0. Executed source-equivalent JavaScript; browser rendering not exercised."
+      },
+      {
+        "id": "RECOVERY-01",
+        "description": "recovery suite with original 60-second timeout",
+        "status": "BLOCKED",
+        "evidence": "Timed out in combined run and independent retry; passed in 89.6 seconds with only the temporary copy timeout increased."
+      },
+      {
+        "id": "ENV-02",
+        "description": "live developer database engagement indexes and counters",
+        "status": "BLOCKED",
+        "evidence": "Actual developer database was not isolated and was not inspected or modified."
+      },
+      {
+        "id": "ENV-03",
+        "description": "live server dynamic API and admin EJS",
+        "status": "BLOCKED",
+        "evidence": "Its session middleware can persist sessions to the unisolated database; equivalent routes ran on the isolated compiled-app listener."
+      },
+      {
+        "id": "COV-01",
+        "description": "top-user sorting with multiple nonzero point values",
+        "status": "SKIPPED",
+        "evidence": "One synthetic user with nonzero points was tested; sort and limit were source-inspected."
+      },
+      {
+        "id": "COV-02",
+        "description": "productViews sorting across multiple nonzero counters",
+        "status": "SKIPPED",
+        "evidence": "Views sorting was queried but not distinguished with multiple nonzero values."
+      },
+      {
+        "id": "COV-03",
+        "description": "order pagination and PROCESS listing",
+        "status": "SKIPPED",
+        "evidence": "Aggregated PAUSE and FINISH results were checked, not multi-page order listings or a PROCESS list."
+      },
+      {
+        "id": "COV-04",
+        "description": "decimal line-item combinations",
+        "status": "SKIPPED",
+        "evidence": "Boundary subtotal cases were executed, not combinations such as 0.1 multiplied by 3."
+      },
+      {
+        "id": "COV-05",
+        "description": "browser rendering and cross-origin credentials",
+        "status": "SKIPPED",
+        "evidence": "API calls, files, and source-equivalent formatting were checked without a browser."
+      },
+      {
+        "id": "COV-06",
+        "description": "unsupported image formats",
+        "status": "SKIPPED",
+        "evidence": "Synthetic PNG and JPEG were tested; uploader type rejection was not exercised."
+      }
+    ]
+  },
+  "runtime_warnings": [
+    "Mongoose findOneAndUpdate new option deprecated"
+  ],
+  "readiness": "not ready pending confirmed discrepancies and timeout assessment"
+}

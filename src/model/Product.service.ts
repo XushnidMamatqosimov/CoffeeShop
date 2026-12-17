@@ -1,6 +1,6 @@
 import mongoose, { ClientSession } from "mongoose";
 import Errors, { HttpCode, Message } from "../libs/Errors";
-import { ProductStatus } from "../libs/enums/productEnum";
+import { ProductCollection, ProductSize, ProductStatus, ProductType } from "../libs/enums/productEnum";
 import { Product, ProductInquiry } from "../libs/types/product";
 import { invalidInput, isRecord } from "../libs/utils/member";
 import ProductModel from "../schema/Product.model";
@@ -15,6 +15,7 @@ import MemberModel from "../schema/Member.model";
 import { MemberStatus } from "../libs/enums/memberTypeEnum";
 import ViewModel from "../schema/Viwe.model";
 import LikeModel from "../schema/Like.model";
+import { generateOptions, money, optionKey, optionSummary, hasTypes } from "../libs/utils/productOptions";
 
 
 
@@ -23,25 +24,17 @@ const productFields = [
   "productSize", "productVolume", "productTemperature", "productDesc", "productImages",
 ] as const;
 
-
-
 function inventoryCount(value: unknown): number {
-  if (typeof value !== "number" && (typeof value !== "string" || !value.trim())) {
-    throw invalidInput();
-  }
+  if (typeof value !== "number" && (typeof value !== "string" || !value.trim())) throw invalidInput();
   const count = Number(value);
   if (!Number.isSafeInteger(count) || count < 0) throw invalidInput();
   return count;
 }
-
-// Keep the database vocabulary while accepting the existing admin form's aliases.
 function normalizeProductInput(input: unknown, creating: boolean): Record<string, unknown> {
-  if (!isRecord(input)) throw invalidInput();
+  if (!isRecord(input) || input.productVariants !== undefined) throw invalidInput();
   const result: Record<string, unknown> = {};
-  for (const field of productFields) {
-    if (input[field] !== undefined) result[field] = input[field];
-  }
-  if (input.productTemperature === 'BOTH') throw invalidInput();
+  for (const field of productFields) if (input[field] !== undefined) result[field] = input[field];
+  if (input.productTemperature === "BOTH") throw invalidInput();
   const hasCount = Object.prototype.hasOwnProperty.call(input, "productCount");
   const hasAlias = Object.prototype.hasOwnProperty.call(input, "productLeftCount");
   if (creating && !hasCount && !hasAlias) throw invalidInput();
@@ -50,13 +43,16 @@ function normalizeProductInput(input: unknown, creating: boolean): Record<string
     if (hasCount && hasAlias && count !== inventoryCount(input.productLeftCount)) throw invalidInput();
     result.productCount = count;
   }
+  if (result.productPrice !== undefined) result.productPrice = money(result.productPrice);
+  if (creating && result.productPrice === undefined) throw invalidInput();
+  if (result.productSize !== undefined && !Object.values(ProductSize).includes(result.productSize as ProductSize)) throw invalidInput();
   if (input.productStatus !== undefined) {
-    const status = input.productStatus === "PROCESS" ? ProductStatus.PROSSESS
-      : input.productStatus === "DELETE" ? ProductStatus.DELETED : input.productStatus;
+    const status = input.productStatus === "PROCESS" ? ProductStatus.PROSSESS : input.productStatus === "DELETE" ? ProductStatus.DELETED : input.productStatus;
     if (!Object.values(ProductStatus).some(value => value === status)) throw invalidInput();
     result.productStatus = status;
   }
-  if (!Object.keys(result).length) throw invalidInput();
+  if (result.productCollection !== undefined && !Object.values(ProductCollection).includes(result.productCollection as ProductCollection)) throw invalidInput();
+  if (!Object.keys(result).length && input.availableSizes === undefined) throw invalidInput();
   return result;
 }
 
@@ -98,7 +94,7 @@ class ProductService {
     if (result.length === 0) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
     console.log("serviceda validationlardan otdi");
     const liked = memberId ? await this.likeService.likedProducts(memberId, result.map(p => p._id)) : new Set<string>();
-    return result.map(p => ({ ...p, productLikes: p.productLikes ?? 0, isLiked: liked.has(p._id.toString()) }));
+    return result.map(p => optionSummary({ ...p, productLikes: p.productLikes ?? 0, isLiked: liked.has(p._id.toString()) }));
   }
 
   private productId(id: unknown): Types.ObjectId {
@@ -158,7 +154,7 @@ class ProductService {
     if (!memberId) {
       const product = await this.productModel.findOne({ _id: productId, productStatus: ProductStatus.PROSSESS }).lean().exec();
       if (!product) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
-      return { ...product, productLikes: this.counter(product.productLikes), isLiked: false };
+      return optionSummary({ ...product, productLikes: this.counter(product.productLikes), isLiked: false });
     }
     return this.transact(async session => {
       await this.requireEligibleMember(memberId, session);
@@ -174,7 +170,7 @@ class ProductService {
         if (!product) throw new Error("View counter update failed");
       }
       const liked = await this.likeService.checkLikeExistence({ memberId, likeGroup: LikeGroup.PRODUCT, likeRefId: productId }, session);
-      return { ...product, productLikes: this.counter(product.productLikes), isLiked: !!liked };
+      return optionSummary({ ...product, productLikes: this.counter(product.productLikes), isLiked: !!liked });
     });
   }
 
@@ -214,31 +210,70 @@ class ProductService {
 
   public async createNewProduct(input: unknown): Promise<Product> {
     const product = normalizeProductInput(input, true);
-    try {
-      return await this.productModel.create(product);
-    } catch {
-      throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
-    }
+    if (!isRecord(input) || input.availableSizes === undefined) throw invalidInput();
+    const basePrice = money(product.productPrice);
+    const options = generateOptions(product.productCollection as ProductCollection, input.availableSizes, input.availableTypes, basePrice, [], input.optionPrices);
+    product.productInventoryMode = "SHARED";
+    product.productBasePrice = basePrice;
+    product.productVariants = options;
+    product.productPrice = Math.min(...options.filter(v => v.variantAvailable).map(v => v.variantPrice));
+    try { return await this.productModel.create(product); }
+    catch (error) { if (error instanceof mongoose.Error.ValidationError || error instanceof mongoose.Error.CastError) throw invalidInput(); throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED); }
   }
 
   public async updateProduct(id: unknown, input: unknown): Promise<Product> {
     if (typeof id !== "string" || !/^[a-f\d]{24}$/i.test(id)) throw invalidInput();
     const product = normalizeProductInput(input, false);
+    if (!isRecord(input)) throw invalidInput();
+    const existing = await this.productModel.findById(id).lean().exec();
+    if (!existing) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+    const old = existing.productVariants || [];
+    const shared = existing.productInventoryMode === "SHARED" || !old.length;
+    const category = (product.productCollection || existing.productCollection) as ProductCollection;
+    const categoryChanged = category !== existing.productCollection;
+    if (categoryChanged && old.length && input.availableSizes === undefined) throw invalidInput();
+    if (input.availableTypes !== undefined && input.availableSizes === undefined) throw invalidInput();
+    if (input.optionPrices !== undefined && input.availableSizes === undefined) throw invalidInput();
+    if (!shared && (product.productPrice !== undefined || product.productCount !== undefined || input.optionPrices !== undefined)) throw invalidInput();
+    if (input.availableSizes !== undefined) {
+      if (!Object.values(ProductCollection).includes(category)) throw invalidInput();
+      if (!shared) {
+        // Existing B19 per-option stock cannot be split or reassigned automatically.
+        const valid = old.every(v => Object.values(ProductSize).includes(v.variantSize as ProductSize) &&
+          (hasTypes(existing.productCollection) ? Object.values(ProductType).includes(v.variantType as ProductType) : !v.variantType));
+        if (!valid || categoryChanged) throw invalidInput();
+        const requested = generateOptions(category, input.availableSizes, input.availableTypes, existing.productPrice);
+        const requestedKeys = new Set(requested.map(v => optionKey(v.variantSize, v.variantType)));
+        const oldKeys = new Set(old.map(v => optionKey(v.variantSize, v.variantType)));
+        if (oldKeys.size !== old.length || [...requestedKeys].some(key => !oldKeys.has(key))) throw invalidInput();
+        const retained = old.map(v => ({ ...v, variantAvailable: requestedKeys.has(optionKey(v.variantSize, v.variantType)) }));
+        product.productVariants = retained;
+        const enabled = retained.filter(v => v.variantAvailable);
+        product.productCount = enabled.reduce((total, v) => total + (v.variantCount || 0), 0);
+        product.productPrice = Math.min(...(enabled.length ? enabled : retained).map(v => v.variantPrice));
+      } else {
+        // Old products without variants can adopt the shared pool without moving inventory.
+        const basePrice = money(product.productPrice ?? existing.productBasePrice ?? existing.productPrice);
+        const variants = generateOptions(category, input.availableSizes, input.availableTypes, basePrice, old, input.optionPrices);
+        product.productInventoryMode = "SHARED";
+        product.productBasePrice = basePrice;
+        product.productVariants = variants;
+        product.productPrice = Math.min(...variants.filter(v => v.variantAvailable).map(v => v.variantPrice));
+      }
+    } else if (shared && old.length && product.productPrice !== undefined) {
+      // A base-price change must recompute generated option prices as well.
+      throw invalidInput();
+    }
     try {
-      const result = await this.productModel.findOneAndUpdate(
-        { _id: new mongoose.Types.ObjectId(id) },
-        { $set: product },
-        { new: true, runValidators: true },
-      ).exec();
+      const result = await this.productModel.findOneAndUpdate({ _id: new mongoose.Types.ObjectId(id) }, { $set: product }, { new: true, runValidators: true }).exec();
       if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
       return result;
     } catch (error) {
-      if (error instanceof mongoose.Error.ValidationError || error instanceof mongoose.Error.CastError) {
-        throw invalidInput();
-      }
+      if (error instanceof mongoose.Error.ValidationError || error instanceof mongoose.Error.CastError) throw invalidInput();
       throw error;
     }
   }
+
 }
 
 export default ProductService;

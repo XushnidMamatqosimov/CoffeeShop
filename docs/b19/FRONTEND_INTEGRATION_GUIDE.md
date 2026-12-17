@@ -1,0 +1,7 @@
+# Frontend integration for a later stage
+
+The customer frontend was not changed. Replace its category enum and filters with COFFEE, TEA, CAKE, DRINK and OTHER. Add the embedded ProductVariant fields described in PRODUCT_VARIANTS_CONTRACT.md to Product and ProductService response types. Render only enabled options, show selected variant price and stock, and prevent ordering an unavailable or out-of-stock option. Allow the merchant's option labels rather than assuming all products have hot/iced or multiple sizes. Keep legacy products without variants usable.
+
+The basket key must include both product ID and variant ID. For `POST /order/create`, send an array such as `[{ "productId": "<id>", "variantId": "<id>", "itemQuantity": 2 }]`. `itemPrice` may still be sent by older clients but is ignored. A missing variant ID is accepted only for legacy products without variants or where exactly one variant is enabled. Multiple enabled variants require a selection. The server returns the existing `{ order }` wrapper. Order retrieval remains `{ ordersList }`; render snapshot `productName`, `variantName`, `variantSize`, `variantVolume`, `variantType`, and `itemPrice` when present, with the existing product lookup fallback for historical records. Parent-product likes and views do not vary by option.
+
+Until the frontend is updated it cannot choose among multiple variants and will receive a validation error for those products. Coordinate category migration and frontend rollout; legacy category values remain visible on old records until individually classified.

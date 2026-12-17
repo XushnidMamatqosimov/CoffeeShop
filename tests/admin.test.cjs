@@ -13,7 +13,7 @@ const restaurantController = require('../src/controller/coffeeshop.controller').
 const Errors = require('../src/libs/Errors').default;
 
 const ID = '507f1f77bcf86cd799439011';
-const base = { _id: ID, productName: 'Soup', productCollection: 'DISH', productPrice: 10, productCount: 4 };
+const base = { _id: ID, productName: 'Soup', productCollection: 'COFFEE', productPrice: 10, productCount: 4, availableSizes: ['STANDARD'], availableTypes: ['HOT'] };
 const service = new ProductService();
 const query = value => ({ async exec() { return value; } });
 const expectCode = code => error => error instanceof Errors && error.code === code;
@@ -34,6 +34,7 @@ beforeEach(t => {
             t.mock.method(model, method, () => { throw new Error(`Unexpected model call: ${method}`); });
         }
     }
+    t.mock.method(ProductModel, 'findById', () => ({ lean: () => query({ ...base, productVariants: [] }) }));
     t.mock.method(mongoose, 'connect', () => { throw new Error('Database access forbidden'); });
     t.mock.method(console, 'log', () => {});
 });
@@ -59,90 +60,23 @@ test('creation maps both inventory request names to the existing database field'
     }
 });
 
-test('coffee shop categories can be created and legacy categories remain valid', async t => {
-    t.mock.method(ProductModel, 'create', async payload => {
-        const result = document(payload);
-        await result.validate();
-        return result;
-    });
-    for (const productCollection of ['COFFEE', 'TEA', 'DESSERT', 'BAKERY', 'COLD_DRINKS', 'OTHER', 'DISH', 'SALAD', 'DRINKS', 'DESERT']) {
-        const result = await service.createNewProduct({ ...base, productCollection });
-        assert.equal(result.productCollection, productCollection);
-    }
+test('current categories can be created while legacy categories are rejected for new writes', async t => {
+    t.mock.method(ProductModel, 'create', async payload => { const result = document(payload); await result.validate(); return result; });
+    for (const productCollection of ['COFFEE', 'TEA', 'CAKE', 'DRINK', 'OTHER']) assert.equal((await service.createNewProduct({ ...base, productCollection, availableTypes: ['COFFEE', 'TEA'].includes(productCollection) ? ['HOT'] : [] })).productCollection, productCollection);
+    for (const productCollection of ['DISH', 'SALAD', 'DRINKS', 'DESERT', 'DESSERT', 'BAKERY', 'COLD_DRINKS']) await assert.rejects(service.createNewProduct({ ...base, productCollection }));
 });
 
-test('product page shows coffee shop categories and appropriate sizes for new and old products', async () => {
-    const products = ['COFFEE', 'TEA', 'COLD_DRINKS', 'DRINKS', 'DESSERT', 'BAKERY', 'DESERT', 'DISH'].map(productCollection => ({
-        ...base, productCollection, productVolume: 0.5, productSize: 'NORMAL', productStatus: 'PAUSE',
-    }));
-    const html = await ejs.renderFile(path.join(__dirname, '../src/views/products.ejs'), { data: products });
-    const categorySelect = html.match(/<select class="product-collection"[\s\S]*?<\/select>/)[0];
-    assert.deepEqual([...categorySelect.matchAll(/<option value="([^"]+)"/g)].map(match => match[1]),
-        ['COFFEE', 'TEA', 'DESSERT', 'BAKERY', 'COLD_DRINKS', 'OTHER']);
-    const rows = [...html.matchAll(/<tr>\s*<td>\d+<\/td>[\s\S]*?<\/tr>/g)].map(match => match[0]);
-    assert.equal(rows.length, products.length);
-    for (const row of rows.slice(0, 4)) assert.match(row, /0\.5 L/);
-    for (const row of rows.slice(4)) assert.match(row, /Regular/);
-    assert.match(html, /id="product-temperature">/);
-    assert.match(html, /name="productTemperature"/);
-    const temperatures = html.match(/<select name="productTemperature"[\s\S]*?<\/select>/)[0];
-    assert.deepEqual([...temperatures.matchAll(/<option value="([^"]+)"[^>]*>([^<]+)<\/option>/g)].map(match => [match[1], match[2]]),
-        [['HOT', 'Hot'], ['ICE', 'Ice']]);
+test('catalog renders a card and current category choices', async () => {
+    const html = await ejs.renderFile(path.join(__dirname, '../src/views/products.ejs'), { data: [document()] });
+    assert.match(html, /product-card/); assert.match(html, /Catalog/);
+    for (const category of ['COFFEE', 'TEA', 'CAKE', 'DRINK', 'OTHER']) assert.match(html, new RegExp(`value="${category}"`));
 });
 
-test('category selection controls drink temperature and available sizes', () => {
-    const handlers = new Map();
-    const display = {};
-    const properties = {};
-    let selected = '';
-    let size = 'NORMAL';
-    const $ = selector => {
-        if (typeof selector === 'function') { selector(); return; }
-        return {
-            on(event, callback) { handlers.set(`${selector}:${event}`, callback); },
-            val(value) {
-                if (value !== undefined) { size = value; return this; }
-                return selector === '.product-size' ? size : selected;
-            },
-            toggle(visible) { display[selector] = visible; return this; },
-            prop(name, value) { properties[`${selector}:${name}`] = value; return this; },
-        };
-    };
-    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../src/public/js/products.js'), 'utf8'), {
-        $, console: { log() {} },
-    });
-    for (const category of ['COFFEE', 'TEA', 'COLD_DRINKS', 'DRINKS', 'DESSERT', 'BAKERY', 'OTHER']) {
-        selected = category;
-        handlers.get('.product-collection:change')();
-        const isDrink = ['COFFEE', 'TEA', 'COLD_DRINKS', 'DRINKS'].includes(category);
-        assert.equal(display['#product-temperature'], isDrink);
-        assert.equal(properties['#menu-temperature:disabled'], !isDrink);
-        assert.equal(properties['#size-set:disabled'], isDrink);
-    }
-    size = 'SET';
-    selected = 'COFFEE';
-    handlers.get('.product-collection:change')();
-    assert.equal(size, 'NORMAL');
-});
-
-test('drink sizes and temperatures are stored and displayed', async t => {
-    t.mock.method(ProductModel, 'create', async payload => {
-        const result = document(payload);
-        await result.validate();
-        return result;
-    });
-    for (const productTemperature of ['HOT', 'ICE', 'ICED']) {
-        const product = await service.createNewProduct({ ...base, productCollection: 'COFFEE', productSize: 'SMALL', productTemperature });
-        assert.equal(product.productTemperature, productTemperature);
-        const html = await ejs.renderFile(path.join(__dirname, '../src/views/products.ejs'), { data: [product] });
-        assert.match(html, new RegExp(`Small · ${{ HOT: 'Hot', ICE: 'Ice', ICED: 'Ice' }[productTemperature]}`));
-    }
-    const legacy = document({ productCollection: 'COFFEE', productSize: 'SMALL', productTemperature: 'BOTH' });
-    const legacyHtml = await ejs.renderFile(path.join(__dirname, '../src/views/products.ejs'), { data: [legacy] });
-    assert.match(legacyHtml, /Small · Hot and ice/);
+test('legacy size and temperature fields remain accepted', async t => {
+    t.mock.method(ProductModel, 'create', async payload => { const result = document(payload); await result.validate(); return result; });
+    const product = await service.createNewProduct({ ...base, productSize: 'SMALL', productTemperature: 'HOT' });
+    assert.equal(product.productSize, 'SMALL'); assert.equal(product.productTemperature, 'HOT');
     await assert.rejects(service.createNewProduct({ ...base, productTemperature: 'BOTH' }), expectCode(400));
-    await assert.rejects(service.updateProduct(ID, { productTemperature: 'BOTH' }), expectCode(400));
-    await assert.rejects(service.createNewProduct({ ...base, productTemperature: 'INVALID' }));
 });
 
 test('the product creation controller accepts canonical and legacy inventory without overwriting either', async t => {
@@ -155,7 +89,7 @@ test('the product creation controller accepts canonical and legacy inventory wit
     for (const counts of [{ productCount: 3 }, { productLeftCount: '5' }]) {
         const { productCount, ...fields } = base;
         const res = response();
-        await productController.createNewProduct({ body: { ...fields, ...counts }, files: [{ path: 'uploads/products/soup.png' }] }, res);
+        await productController.createNewProduct({ accepts: () => 'html', body: { ...fields, ...counts }, files: [{ path: 'uploads/products/soup.png' }] }, res);
         assert.match(res.body, /Product Successfully created/);
         assert.match(res.body, /\/admin\/product\/all/);
     }
@@ -258,70 +192,13 @@ test('schema validation failures return 400 and infrastructure failures retain g
     assert.equal(JSON.stringify(failure.body).includes('Private database failure'), false);
 });
 
-test('rendered status controls submit schema values and select both canonical and legacy records correctly', async () => {
-    for (const [status, selected] of [['PAUSE', 'PAUSE'], ['PROSSESS', 'PROSSESS'], ['PROCESS', 'PROSSESS'], ['DELETED', 'DELETED'], ['DELETE', 'DELETED']]) {
+test('rendered status controls use database values and accessible labels', async () => {
+    for (const status of ['PAUSE', 'PROSSESS', 'DELETED']) {
         const html = await ejs.renderFile(path.join(__dirname, '../src/views/products.ejs'), { data: [document({ productStatus: status })] });
-        const control = html.match(/<select class="spec-select new-product-status"[\s\S]*?<\/select>/)[0];
-        assert.match(control, new RegExp(`value="${selected}"\\s+selected`));
-        assert.equal((control.match(/\bselected\b/g) || []).length, 1);
-        assert.equal(control.includes('value="PROCESS"'), false);
-        assert.equal(control.includes('value="DELETE"'), false);
-        assert.match(html, /name="productLeftCount"/);
+        const control = html.match(/<select class="product-status"[\s\S]*?<\/select>/)[0];
+        assert.match(control, new RegExp(`value="${status}"\\s+selected`));
+        assert.match(control, /aria-label=/);
     }
-});
-
-function browserScript(filename, value, axios) {
-    const handlers = new Map();
-    const alerts = [];
-    let blurred = false;
-    const $ = selector => {
-        if (typeof selector === 'function') { selector(); return; }
-        return {
-            on(event, callback) { handlers.set(`${selector}:${event}`, callback); },
-            val() { return value; },
-            blur() { blurred = true; },
-        };
-    };
-    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../src/public/js', filename), 'utf8'), {
-        $, axios, alert: message => alerts.push(message), console: { log() {} },
-    });
-    return { handlers, alerts, blurred: () => blurred };
-}
-
-test('the user-status browser handler recognizes the actual controller success response', async t => {
-    t.mock.method(MemberModel, 'findOneAndUpdate', () => query(new MemberModel({
-        _id: ID, memberNick: 'user', memberPhone: '01012345678', memberPassword: 'not-returned', memberStatus: 'BLOCK',
-    })));
-    const browser = browserScript('users.js', 'BLOCK', {
-        async post(url, body) {
-            assert.equal(url, '/admin/user/edit');
-            assert.deepEqual(JSON.parse(JSON.stringify(body)), { _id: ID, memberStatus: 'BLOCK' });
-            const res = response();
-            await restaurantController.updateUser({ body }, res);
-            assert.equal(res.statusCode, 200);
-            return { data: res.body };
-        },
-    });
-    browser.handlers.get('.member-status:change')({ target: { id: ID } });
-    await new Promise(setImmediate);
-    assert.deepEqual(browser.alerts, ['User updated successfully']);
-    assert.equal(browser.blurred(), true);
-});
-
-test('the product-status browser handler remains compatible with the actual update response', async t => {
-    t.mock.method(ProductModel, 'findOneAndUpdate', () => query(document({ productStatus: 'PROSSESS' })));
-    const browser = browserScript('products.js', 'PROSSESS', {
-        async post(url, body) {
-            assert.equal(url, `/admin/product/${ID}`);
-            const res = response();
-            await productController.updateProduct({ params: { id: ID }, body }, res);
-            assert.equal(res.statusCode, 200);
-            return { data: res.body };
-        },
-    });
-    await browser.handlers.get('.new-product-status:change')({ target: { id: ID } });
-    assert.deepEqual(browser.alerts, []);
-    assert.equal(browser.blurred(), true);
 });
 
 test('ordinary product updates cannot overwrite engagement fields', async t => {

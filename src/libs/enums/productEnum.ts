@@ -1,9 +1,13 @@
-export enum ProductSize{
+export enum ProductSize {
     SMALL = "SMALL",
-    NORMAL = "NORMAL",
+    REGULAR = "REGULAR",
     LARGE = "LARGE",
-    SET = "SET",
+    STANDARD = "STANDARD",
+}
 
+export enum ProductType {
+    HOT = "HOT",
+    ICE = "ICE",
 }
 
 export enum ProductVolume {
@@ -27,12 +31,7 @@ export enum ProductStatus{
 export enum ProductCollection {
     COFFEE = "COFFEE",
     TEA = "TEA",
-    DESSERT = "DESSERT",
-    BAKERY = "BAKERY",
-    COLD_DRINKS = "COLD_DRINKS",
-    DISH = "DISH",
-    SALAD = "SALAD",
-    DRINKS = "DRINKS",
-    DESERT = "DESERT",
+    CAKE = "CAKE",
+    DRINK = "DRINK",
     OTHER = "OTHER",
 }

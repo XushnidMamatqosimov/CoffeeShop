@@ -2,6 +2,12 @@ import mongoose, { Schema } from "mongoose";
 
 const orderItemSchema = new Schema(
     {
+        variantId: { type: Schema.Types.ObjectId },
+        variantName: String,
+        variantSize: String,
+        variantVolume: Number,
+        variantType: String,
+        productName: String,
         itemQuantity: {
             type: Number,
             required: true,

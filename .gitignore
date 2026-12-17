@@ -65,3 +65,5 @@ secure tXt
 /tests/*
 !/tests/engagement.test.cjs
 !/tests/engagement-recovery.test.cjs
+!/tests/b19-variants.test.cjs
+!/tests/b191-options.test.cjs

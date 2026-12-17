@@ -61,6 +61,24 @@ orderController.updateOrder = async (req: UserRequest, res: Response) => {
   }
 } 
 
+orderController.getAdminOrders = async (req: UserRequest, res: Response) => {
+  try {
+    const page = Math.max(1, Math.floor(Number(req.query.page) || 1));
+    const status = Object.values(OrderStatus).includes(req.query.status as OrderStatus) ? req.query.status as OrderStatus : undefined;
+    const orders = await orderService.getAdminOrders(page, 8, status);
+    res.render("orders", { orders, page, status: status || "" });
+  } catch (err) { res.status(500).send("Unable to load orders."); }
+};
+orderController.updateAdminOrder = async (req: UserRequest, res: Response) => {
+  try {
+    const order = await orderService.updateAdminOrder({ orderId: String(req.params.id), orderStatus: req.body.orderStatus });
+    res.json({ order });
+  } catch (err) {
+    if (err instanceof Errors) res.status(err.code).json(err);
+    else res.status(500).json(Errors.standard);
+  }
+};
+
 
 
 export default orderController;

@@ -1,0 +1,14 @@
+.filter-row { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:32px 0 20px; color:var(--coffee-muted); font-size:.9rem; }.filters { display:flex; flex-wrap:wrap; gap:8px; }.filter { padding:11px 18px; border:1px solid var(--coffee-border); border-radius:999px; background:var(--coffee-white); color:var(--coffee-espresso); font-weight:600; }.filter:hover { color:var(--coffee-espresso); text-decoration:none; }.filter.selected { background:var(--coffee-espresso); color:white; }
+.order-card { display:grid; grid-template-columns:1fr 1.3fr 1fr; gap:28px; padding:28px; margin-bottom:14px; }.order-card h2 { font:600 1.8rem/1.1 var(--font-heading); }.order-card p { color:var(--coffee-muted); margin:8px 0; }.order-items,.order-total { border-left:1px solid var(--coffee-border); padding-left:28px; }.quantity { background:#f0ebe4; border-radius:5px; padding:4px 7px; font-weight:700; }.order-items small { white-space:nowrap; }.order-total > div { display:flex; justify-content:space-between; margin-bottom:10px; }.order-total > div strong:last-child { font-size:1.4rem; }.order-update { display:flex; gap:8px; margin-top:16px; }.order-update select { min-width:0; flex:1; }.badge { padding:7px 12px; border-radius:999px; font-size:.75rem; }.status-PAUSE { background:#f8ebd2; color:#79501a; }.status-PROCESS { background:#e1eaf3; color:#375c80; }.status-FINISH { background:#e2eee2; color:#345d41; }.status-DELETE { background:#f5e2df; color:#8b3432; }.pagination { display:flex; gap:20px; justify-content:center; margin:24px; }
+@media(max-width:800px){ .order-card { grid-template-columns:1fr; gap:16px; }.order-items,.order-total { border-left:0; border-top:1px solid var(--coffee-border); padding:16px 0 0; }.filter-row { align-items:flex-start; flex-direction:column; } }
+.filter-row { margin:24px 0 14px; }
+.filter { padding:8px 14px; font-size:13px; }
+.order-card { gap:20px; padding:18px 22px; margin-bottom:12px; }
+.order-card h2 { font-size:23px; margin-bottom:5px; }
+.order-card p { margin:5px 0; }
+.order-items,.order-total { padding-left:20px; }
+.order-total > div { margin-bottom:5px; }
+.order-total > div strong:last-child { font-size:18px; }
+.order-update { margin-top:8px; }
+.order-option { display:block; color:var(--coffee-muted); padding-left:40px; font-size:12px; }
+@media(max-width:800px){ .order-items,.order-total { padding:12px 0 0; } }

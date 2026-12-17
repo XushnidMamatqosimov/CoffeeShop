@@ -2,6 +2,7 @@ import express, { Request, Response } from "express";
 const routerAdmin = express.Router();
 import coffeeShopController from "./controller/coffeeshop.controller";
 import productController from "./controller/product.controller";
+import orderController from "./controller/order.controller";
 import makeUploader from "./libs/utils/uploader";
 import router from "./router";
 
@@ -29,8 +30,13 @@ routerAdmin.post("/product/create",
     makeUploader("products").array("productImages", 5),
     productController.createNewProduct);
 routerAdmin.post("/product/:id",
-    coffeeShopController.verifyCoffeeShop, 
+    coffeeShopController.verifyCoffeeShop,
+    makeUploader("products").array("productImages", 5),
     productController.updateProduct);
+
+// Orders
+routerAdmin.get("/order/all", coffeeShopController.verifyCoffeeShop, orderController.getAdminOrders);
+routerAdmin.post("/order/:id", coffeeShopController.verifyCoffeeShop, orderController.updateAdminOrder);
 
 // Users
 routerAdmin.get("/user/all", 
