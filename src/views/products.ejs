@@ -8,8 +8,8 @@
     <form id="product-form" enctype="multipart/form-data">
       <div class="form-grid">
         <label>Product name<input name="productName" required maxlength="120"></label>
-        <label>Category<select name="productCollection" required><option value="COFFEE">Coffee</option><option value="TEA">Tea</option><option value="CAKE">Cake</option><option value="DRINK">Drink</option><option value="OTHER">Other</option></select></label>
-        <label>Status<select name="productStatus"><option value="PAUSE">Paused</option><option value="PROSSESS">Available</option><option value="DELETED">Deleted</option></select></label>
+        <div class="select-field"><label for="product-category">Category</label><select id="product-category" name="productCollection" required><option value="COFFEE">Coffee</option><option value="TEA">Tea</option><option value="CAKE">Cake</option><option value="DRINK">Drink</option><option value="OTHER">Other</option></select></div>
+        <div class="select-field"><label for="product-status">Status</label><select id="product-status" name="productStatus"><option value="PAUSE">Paused</option><option value="PROSSESS">Available</option><option value="DELETED">Deleted</option></select></div>
         <label id="base-price-label">Base price<input type="number" name="productPrice" min="0" step="0.01" required></label>
         <label id="stock-label">Inventory<input type="number" name="productCount" min="0" step="1" required></label>
         <label class="full">Description<textarea name="productDesc" rows="3"></textarea></label>

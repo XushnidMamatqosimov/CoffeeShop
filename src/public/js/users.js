@@ -8,6 +8,6 @@ document.querySelectorAll('.member-status').forEach(select => {
       const result = await response.json(); previous = result.user.memberStatus; select.value = previous;
       document.querySelector('.feedback').textContent = 'Customer status updated.';
     } catch { select.value = previous; document.querySelector('.feedback').textContent = 'Could not update the customer status.'; }
-    finally { select.disabled = false; }
+    finally { select.disabled = false; select.dispatchEvent(new Event('dropdown:refresh')); }
   });
 });

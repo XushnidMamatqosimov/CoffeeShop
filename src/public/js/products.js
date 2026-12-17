@@ -66,7 +66,7 @@
     ['productPrice','productCount'].forEach(name => { form.elements[name].disabled = legacyInventory; form.elements[name].required = !legacyInventory; });
     document.querySelector('#option-selectors').hidden = locked;
     document.querySelector('#price-overrides').hidden = legacyInventory;
-    renderOptions(); editor.hidden = false; editor.scrollIntoView({behavior:'smooth', block:'start'}); form.elements.productName.focus();
+    renderOptions(); editor.hidden = false; form.querySelectorAll('select').forEach(select => select.dispatchEvent(new Event('dropdown:refresh'))); editor.scrollIntoView({behavior:'smooth', block:'start'}); form.elements.productName.focus();
   }
   document.querySelector('#new-product-button').addEventListener('click', () => open(null));
   document.querySelectorAll('.edit-product').forEach(button => button.addEventListener('click', () => open(products[Number(button.dataset.index)])));
@@ -95,6 +95,6 @@
   });
   document.querySelectorAll('.product-status').forEach(select => {
     let previous = select.value;
-    select.addEventListener('change', async () => { select.disabled = true; try { const response = await fetch(`/admin/product/${select.dataset.id}`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({productStatus:select.value})}); if (!response.ok) throw new Error(); const result = await response.json(); previous = result.data.productStatus; select.value = previous; message('Product status updated.'); } catch { select.value = previous; message('Could not update the product status.'); } finally { select.disabled = false; } });
+    select.addEventListener('change', async () => { select.disabled = true; try { const response = await fetch(`/admin/product/${select.dataset.id}`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({productStatus:select.value})}); if (!response.ok) throw new Error(); const result = await response.json(); previous = result.data.productStatus; select.value = previous; message('Product status updated.'); } catch { select.value = previous; message('Could not update the product status.'); } finally { select.disabled = false; select.dispatchEvent(new Event('dropdown:refresh')); } });
   });
 })();
