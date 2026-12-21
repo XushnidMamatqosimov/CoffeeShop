@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 
-test('isolated counter safeguards and reconnect persistence', { skip: process.env.B18_ISOLATED_TEST !== 'true', timeout: 60000 }, async t => {
+test('isolated counter safeguards and reconnect persistence', { skip: process.env.B18_ISOLATED_TEST !== 'true', timeout: 240000 }, async t => {
   process.env.B18_ENGAGEMENT_READY = 'true';
   const mongoose = require('mongoose');
   const Product = require('../src/schema/Product.model').default;

@@ -11,6 +11,15 @@ import { MemberUpdateInput, UserRequest } from "../libs/types/member";
 const memberService = new MemberService();
 const authService = new AuthService();
 const memberController: T = {};
+const setAccessCookie = (res: Response, token: unknown) => {
+  if (typeof token !== "string" || !token) throw new Error("Invalid access token");
+  res.cookie("accessToken", token, {
+    maxAge: AUTH_TIMER * 3600 * 1000,
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+  });
+};
 
 memberController.getCoffeeShop = async (req: Request, res: Response)=>{
   try{
@@ -31,10 +40,7 @@ memberController.signup = async (req: Request, res: Response) => {
     // TOKENS AUTHENTICATION
     const resToken = await authService.createToken(member);
 
-    res.cookie("accessToken", resToken, {
-      maxAge: AUTH_TIMER * 3600 * 1000,
-      httpOnly: false,
-    });
+    setAccessCookie(res, resToken);
     res.status(HttpCode.CREATED).json({ member: member, accessToken: resToken });
   } catch (error) {
     logMemberError("member-signup", error);
@@ -50,10 +56,7 @@ memberController.login = async (req: Request, res: Response) => {
     // Token Authentication
     const token = await authService.createToken(member);
 
-    res.cookie("accessToken", token, {
-      maxAge: AUTH_TIMER * 3600 * 1000,
-      httpOnly: false,
-    });
+    setAccessCookie(res, token);
     res.status(HttpCode.OK).json({ member: member, accessToken: token });
   } catch (error) {
     logMemberError("member-login", error);
@@ -127,7 +130,7 @@ memberController.getTopUsers = async (req: Request, res: Response) => {
 memberController.verifyAuth = async (req: UserRequest, res: Response, next: NextFunction) => {
   try {
     const token = req.cookies["accessToken"]
-    if (token) req.member = await authService.checkAuth(token);
+    if (token) { req.member = await authService.checkAuth(token); if (req.member) setAccessCookie(res, token); }
 
     if (!req.member) {
       throw new Errors(HttpCode.UNAUTHORIZED, Message.NOT_AUTHENTICATED);
@@ -144,7 +147,7 @@ memberController.verifyAuth = async (req: UserRequest, res: Response, next: Next
 memberController.retrieveAuth = async (req: UserRequest, res: Response, next: NextFunction) => {
   try {
     const token = req.cookies["accessToken"]
-    if (token) req.member = await authService.checkAuth(token);
+    if (token) { req.member = await authService.checkAuth(token); if (req.member) setAccessCookie(res, token); }
 
     next();
   } catch (error) {

@@ -28,9 +28,11 @@ All IDs are 24 hexadecimal characters. Responses retain all existing product fie
 
 The browser must send the existing authentication cookie, including `withCredentials: true` for cross-origin Axios list/detail and mutation requests. The existing frontend list call may need this change in F11A; it is outside B18.
 
-## Security limitations
+## Browser origin and cookie configuration
 
-The inherited application reflects arbitrary CORS origins while allowing credentials, sets the access token cookie with `httpOnly: false`, and does not explicitly configure `Secure` or `SameSite`; no CSRF defense was identified for cookie-authenticated mutations. Browser defaults vary by deployment. These are material blockers to production enablement of the new endpoints, and require a separately reviewed origin allowlist, cookie policy, and CSRF protection compatible with the frontend. The existing optional-auth middleware also treats invalid tokens as anonymous, and JWTs contain a snapshot of member data; engagement writes independently reload active status. None of these global authentication settings are silently changed by B18.
+The backend allows credentialed browser requests only from `ALLOWED_ORIGINS`, a comma-separated list of exact origins. In development, when the variable is absent, the allowed origins are localhost and 127.0.0.1 on ports 5001 and 5002. Production requires the variable to be configured. Mutation requests and authenticated product-detail requests must include an allowed `Origin` or `Referer`; requests without one are rejected. Non-browser API clients must supply an allowed origin as well.
+
+The access-token cookie is HttpOnly and SameSite=Lax; it is Secure in production. Existing valid cookies are reissued with these attributes when authenticated requests are made. The login and signup responses still include the token for API compatibility, so clients must protect those responses and must not log or persist the token in browser storage. SameSite=Lax requires a same-site frontend/backend deployment; cross-site deployments need a separately reviewed cookie and CSRF design. Engagement writes independently reload the member's active status, because JWTs contain a snapshot of member data.
 
 ## Running isolated tests
 

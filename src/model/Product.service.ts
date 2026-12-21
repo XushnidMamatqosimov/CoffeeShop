@@ -76,7 +76,8 @@ class ProductService {
       match.productCollection = inquiry.productCollection;
     }
     if (inquiry.search) {
-      match.productName = { $regex: new RegExp(inquiry.search, "i") };
+      const literalSearch = inquiry.search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      match.productName = { $regex: new RegExp(literalSearch, "i") };
     }
     const sort: T =
       inquiry.order === "productPrice" ?
@@ -94,7 +95,7 @@ class ProductService {
     if (result.length === 0) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
     console.log("serviceda validationlardan otdi");
     const liked = memberId ? await this.likeService.likedProducts(memberId, result.map(p => p._id)) : new Set<string>();
-    return result.map(p => optionSummary({ ...p, productLikes: p.productLikes ?? 0, isLiked: liked.has(p._id.toString()) }));
+    return result.map(p => optionSummary({ ...p, productViews: this.counter(p.productViews), productLikes: this.counter(p.productLikes), isLiked: liked.has(p._id.toString()) }));
   }
 
   private productId(id: unknown): Types.ObjectId {
@@ -154,7 +155,7 @@ class ProductService {
     if (!memberId) {
       const product = await this.productModel.findOne({ _id: productId, productStatus: ProductStatus.PROSSESS }).lean().exec();
       if (!product) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
-      return optionSummary({ ...product, productLikes: this.counter(product.productLikes), isLiked: false });
+      return optionSummary({ ...product, productViews: this.counter(product.productViews), productLikes: this.counter(product.productLikes), isLiked: false });
     }
     return this.transact(async session => {
       await this.requireEligibleMember(memberId, session);
@@ -170,7 +171,7 @@ class ProductService {
         if (!product) throw new Error("View counter update failed");
       }
       const liked = await this.likeService.checkLikeExistence({ memberId, likeGroup: LikeGroup.PRODUCT, likeRefId: productId }, session);
-      return optionSummary({ ...product, productLikes: this.counter(product.productLikes), isLiked: !!liked });
+      return optionSummary({ ...product, productViews: this.counter(product.productViews), productLikes: this.counter(product.productLikes), isLiked: !!liked });
     });
   }
 

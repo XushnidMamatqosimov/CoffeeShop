@@ -46,6 +46,15 @@ test('engagement transactions, persistence, and concurrency on an isolated repli
     await Member.updateOne({ _id: ids[21] }, { $set: { memberStatus: MemberStatus.BLOCK } });
     await assert.rejects(service.likeProduct(ids[21], id), e => e.code === 403);
   });
+  await t.test('product listing does not record views', async () => {
+    for (const order of ['productViews', 'createdAt', 'productPrice']) {
+      const list = await service.getProducts({ order, page: 1, limit: 10 }, ids[0]);
+      assert.equal(list[0].productViews, 0);
+      assert.equal(list[0].productLikes, 0);
+      assert.equal(list[0].isLiked, false);
+    }
+    assert.equal((await counts()).views, 0);
+  });
   await t.test('20 same member views then 20 independent views', async () => {
     await Promise.all(Array.from({ length: 20 }, () => service.getProduct(ids[0], id)));
     let x = await counts(); assert.equal(x.views, 1); assert.equal(x.product.productViews, 1);
@@ -56,7 +65,7 @@ test('engagement transactions, persistence, and concurrency on an isolated repli
     await Promise.all(Array.from({ length: 20 }, () => service.likeProduct(ids[0], id)));
     let x = await counts(); assert.equal(x.likes, 1); assert.equal(x.product.productLikes, 1);
     await Promise.all(ids.slice(1, 21).map(member => service.likeProduct(member, id)));
-    x = await counts(); assert.equal(x.likes, 21); assert.equal(x.product.productLikes, 21);
+    x = await counts(); assert.equal(x.likes, 21); assert.equal(x.product.productLikes, 21); assert.equal(x.views, 21); assert.equal(x.product.productViews, 21);
     assert.equal((await service.getProduct(ids[0], id)).isLiked, true);
     await Promise.all(Array.from({ length: 20 }, () => service.unlikeProduct(ids[0], id)));
     x = await counts(); assert.equal(x.likes, 20); assert.equal(x.product.productLikes, 20);

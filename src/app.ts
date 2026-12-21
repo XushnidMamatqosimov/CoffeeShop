@@ -26,12 +26,27 @@ app.use(express.static(path.join(__dirname, "public")));
 app.use("/uploads", express.static("./uploads"));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
+const allowedOrigins = new Set((process.env.ALLOWED_ORIGINS || (process.env.NODE_ENV === "production" ? "" : "http://localhost:5001,http://localhost:5002,http://127.0.0.1:5001,http://127.0.0.1:5002"))
+    .split(",").map(origin => origin.trim()).filter(Boolean));
+if (!allowedOrigins.size) throw new Error("ALLOWED_ORIGINS must be configured");
 app.use(
     cors({
             credentials: true,
-            origin: true,
+            origin: (origin, callback) => callback(null, !origin || allowedOrigins.has(origin)),
         }));
 app.use(cookieParser());
+app.use((req, res, next) => {
+    const isMutation = !["GET", "HEAD", "OPTIONS"].includes(req.method);
+    const authenticatedDetail = req.method === "GET" && /^\/product\/[a-f\d]{24}\/?$/i.test(req.path) && !!req.cookies.accessToken;
+    if (!isMutation && !authenticatedDetail) return next();
+    const origin = req.get("Origin");
+    let refererOrigin: string | undefined;
+    try { const referer = req.get("Referer"); if (referer) refererOrigin = new URL(referer).origin; } catch { return res.sendStatus(403); }
+    const requestOrigin = origin || refererOrigin;
+    if (requestOrigin && !allowedOrigins.has(requestOrigin)) return res.sendStatus(403);
+    if (!requestOrigin) return res.sendStatus(403);
+    return next();
+});
 app.use(morgan(MORGAN_FORMAT));
 
 //  2-Sessions
