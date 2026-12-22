@@ -73,3 +73,9 @@ secure tXt
 !/tests/engagement-contract.test.cjs
 
 !/tests/engagement-restart.test.cjs
+
+!/tests/payment.test.cjs
+
+!/tests/payment-integration.test.cjs
+
+!/tests/payment-transaction.test.cjs

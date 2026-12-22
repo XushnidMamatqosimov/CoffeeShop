@@ -1,0 +1,40 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const mongoose=require('mongoose');
+const enabled=process.env.B21_ISOLATED_TEST==='true'||process.env.B211_ISOLATED_TEST==='true'||process.env.B212_ISOLATED_TEST==='true';
+test('isolated demo payment and saved-card workflow', {skip:!enabled,timeout:240000}, async t=>{
+  const uri=process.env.B212_ISOLATED_TEST==='true' ? 'mongodb://127.0.0.1:27123/b21_isolated?replicaSet=b212isolated' : process.env.B211_ISOLATED_TEST==='true' ? 'mongodb://127.0.0.1:27122/b21_isolated?replicaSet=b211isolated' : 'mongodb://127.0.0.1:27121/b21_isolated?replicaSet=b21isolated';
+  await mongoose.connect(uri,{serverSelectionTimeoutMS:5000,autoIndex:false,autoCreate:false});
+  t.after(async()=>{await mongoose.connection.dropDatabase();await mongoose.disconnect()});
+  await mongoose.connection.dropDatabase();
+  const Member=require('../src/schema/Member.model').default,Order=require('../src/schema/Order.model').default,Payment=require('../src/schema/Payment.model').default,Card=require('../src/schema/SavedPaymentMethod.model').default,Product=require('../src/schema/Product.model').default,Item=require('../src/schema/OrderItem.model').default,Service=require('../src/model/Payment.service').default;
+  for(const model of [Member,Order,Payment,Card,Product,Item]) await model.createCollection();
+  const m=new mongoose.Types.ObjectId(), other=new mongoose.Types.ObjectId();
+  await Member.collection.insertMany([{_id:m,memberStatus:'ACTIVE',memberType:'USER',memberPoints:0},{_id:other,memberStatus:'ACTIVE',memberType:'USER',memberPoints:0}]);
+  const product=new mongoose.Types.ObjectId(); await Product.collection.insertOne({_id:product,productName:'Demo',productStatus:'PROSSESS',productCollection:'COFFEE',productPrice:7.25,productCount:100});
+  process.env.NODE_ENV='test'; process.env.DEMO_PAYMENT_FAILURE_TESTS='true';
+  const service=new Service(), card=await service.save(String(m),{cardholderName:'Demo User',cardBrand:'VISA',cardLast4:'4242',expiryMonth:12,expiryYear:2030});
+  assert.equal(card.demoPaymentToken,undefined); assert.equal((await service.list(String(m))).length,1);
+  await assert.rejects(service.setDefault(String(other),String(card._id)));
+  await service.setDefault(String(m),String(card._id)); assert.equal((await service.list(String(m)))[0].isDefault,true);
+  const raw=await Card.collection.findOne({_id:card._id}); assert.match(raw.demoPaymentToken,/^demo_/); assert.equal(raw.cardLast4,'4242'); assert.equal(raw.cardNumber,undefined); assert.equal(raw.cvv,undefined);
+  for(const method of ['CARD','PAYCO','KAKAO_PAY']) for(const outcome of ['SUCCESS','FAILURE']) {
+    const o=new mongoose.Types.ObjectId();await Order.collection.insertOne({_id:o,memberId:m,orderType:method==='CARD'?'DINE_IN':'TAKEAWAY',orderStatus:'PAUSE',orderDelivery:0,orderTotal:7.25});
+    await Item.collection.insertOne({orderId:o,productId:product,itemQuantity:1,itemPrice:7.25});
+    const payload={idempotencyKey:`attempt_${method}_${outcome}`,paymentMethod:method,outcome,...(method==='CARD'?{savedCardId:String(card._id)}:{})};
+    const {payment}=await service.confirm(String(m),String(o),payload);
+    assert.equal(payment.paymentStatus,outcome==='SUCCESS'?'PAID':'FAILED'); assert.equal(payment.paymentAmount,7.25);
+    assert.equal(String((await service.confirm(String(m),String(o),payload)).payment._id),String(payment._id));
+    assert.equal(await Payment.countDocuments({orderId:o}),1); assert.equal((await Order.collection.findOne({_id:o})).orderStatus,outcome==='SUCCESS'?'PROCESS':'PAUSE');
+    await assert.rejects(service.confirm(String(other),String(o),payload));
+  }
+  const concurrentOrder=new mongoose.Types.ObjectId();
+  await Order.collection.insertOne({_id:concurrentOrder,memberId:m,orderType:'DINE_IN',orderStatus:'PAUSE',orderDelivery:0,orderTotal:7.25});
+  await Item.collection.insertOne({orderId:concurrentOrder,productId:product,itemQuantity:1,itemPrice:7.25});
+  const results=await Promise.all(Array.from({length:4},()=>service.confirm(String(m),String(concurrentOrder),{idempotencyKey:'attempt_concurrent',paymentMethod:'PAYCO',outcome:'SUCCESS'})));
+  assert.equal(new Set(results.map(result=>String(result.payment._id))).size,1); assert.equal(await Payment.countDocuments({orderId:concurrentOrder}),1);
+  const recorded = await Payment.collection.find({ memberId:m }).toArray();
+  assert.equal(new Set(recorded.map(payment=>payment.paymentReference)).size,recorded.length);
+  assert.ok(recorded.every(payment=>payment.paymentReference.startsWith('DEMO-')));
+  await assert.rejects(service.remove(String(other),String(card._id))); await service.remove(String(m),String(card._id)); assert.equal((await service.list(String(m))).length,0);
+});

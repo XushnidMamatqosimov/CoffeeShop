@@ -3,6 +3,7 @@ export enum HttpCode{
     CREATED = 201,
     NOT_MODIFIED = 304,
     BAD_REQUEST = 400,
+    CONFLICT = 409,
     UNAUTHORIZED = 401,
     FORBIDDIN = 403,
     NOT_FOUND = 404,
@@ -18,6 +19,9 @@ export enum Message {
     ADMIN_SESSION_FAILED = "Account created, but sign in failed. Please sign in using your new account.",
     UPDATE_FAILED = "Update is failed",
     INVALID_INPUT = "Invalid request input",
+    IDEMPOTENCY_CONFLICT = "Idempotency key conflicts with an existing request",
+    PRICE_CHANGED = "Order price changed; confirm the current total",
+    PAYMENT_PENDING = "Payment requires reconciliation",
 
     NO_MEMBER_NICK = "No member find with this nickname",
     TOKEN_CREATION_FAILED = "Token creation failed",

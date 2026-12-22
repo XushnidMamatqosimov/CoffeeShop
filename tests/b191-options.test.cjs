@@ -52,13 +52,14 @@ test('shared inventory applies across different selected options and price comes
   const variants=generateOptions('COFFEE',['SMALL','LARGE'],['HOT'],4,[],{'LARGE|HOT':5});
   const product={_id:id,productName:'Latte',productStatus:'PROSSESS',productPrice:4,productCount:3,productInventoryMode:'SHARED',productVariants:variants};
   t.mock.method(ProductModel,'findOne',()=>({lean:()=>({exec:async()=>product})}));
+  t.mock.method(OrderModel,'findById',()=>({lean:()=>({exec:async()=>null})}));
   t.mock.method(mongoose,'startSession',async()=>({withTransaction:async fn=>fn(),endSession:async()=>{}}));
   let order, items; t.mock.method(OrderModel,'create',async ([value])=>{order=value;return [{...value,_id:new mongoose.Types.ObjectId()}]});
   t.mock.method(OrderItemModel,'insertMany',async value=>{items=value});
   const service=new OrderService(), member={_id:new mongoose.Types.ObjectId()};
-  await service.createOrder(member,[{productId:id,variantId:variants[0]._id,itemQuantity:1,itemPrice:0},{productId:id,variantId:variants[1]._id,itemQuantity:2,itemPrice:0}]);
-  assert.equal(order.orderTotal,19); assert.equal(items[1].itemPrice,5); assert.equal(items[1].variantSize,'LARGE');
-  await assert.rejects(service.createOrder(member,[{productId:id,variantId:variants[0]._id,itemQuantity:2},{productId:id,variantId:variants[1]._id,itemQuantity:2}]));
+  await service.createOrder(member,{idempotencyKey:"checkout_test",orderType:"DINE_IN",items:[{productId:id,variantId:variants[0]._id,itemQuantity:1,itemPrice:0},{productId:id,variantId:variants[1]._id,itemQuantity:2,itemPrice:0}]});
+  assert.equal(order.orderTotal,14); assert.equal(items[1].itemPrice,5); assert.equal(items[1].variantSize,'LARGE');
+  await assert.rejects(service.createOrder(member,{idempotencyKey:"checkout_test",orderType:"DINE_IN",items:[{productId:id,variantId:variants[0]._id,itemQuantity:2},{productId:id,variantId:variants[1]._id,itemQuantity:2}]}));
 });
 
 test('customer product list adds derived options while retaining the response fields', async t => {

@@ -1,8 +1,12 @@
 import mongoose,  {Schema} from "mongoose";
-import { OrderStatus } from "../libs/enums/orderEnum";
+import { OrderStatus, OrderType } from "../libs/enums/orderEnum";
 
 const orderSchema = new Schema(
     {
+        checkoutHash: { type: String },
+        paymentVersion: { type: Number, default: 0 },
+        paymentId: { type: Schema.Types.ObjectId, ref: "Payment" },
+        orderType: { type: String, enum: OrderType, required: true },
         orderTotal: {
             type: Number,
             required: true,

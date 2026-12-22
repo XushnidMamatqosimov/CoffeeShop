@@ -3,10 +3,14 @@ import Errors, { HttpCode } from "../libs/Errors";
 import { T } from "../libs/types/common";
 import { UserRequest } from "../libs/types/member";
 import OrderService from "../model/Order.service";
+import PaymentService from "../model/Payment.service";
+import { isRecord, invalidInput } from "../libs/utils/member";
 import { OrderInquiry, OrderUpdateInput } from "../libs/types/order";
-import { OrderStatus } from "../libs/enums/orderEnum";
+import { PaymentMethod, PaymentStatus } from "../libs/enums/paymentEnum";
+import { OrderStatus, OrderType } from "../libs/enums/orderEnum";
 
 const orderService = new OrderService();
+const paymentService: PaymentService = new PaymentService();
 
 const orderController: T = {};
 orderController.createOrder = async (req: UserRequest, res: Response) => {
@@ -22,6 +26,22 @@ orderController.createOrder = async (req: UserRequest, res: Response) => {
     else res.status(Errors.standard.code).json(Errors.standard);
   }
 } 
+
+orderController.checkout = async (req: UserRequest, res: Response) => {
+  let createdOrderId: string | undefined;
+  try {
+    if (!req.member) throw Errors.standard;
+    if (!isRecord(req.body) || !isRecord(req.body.payment) || Object.keys(req.body.payment).includes("idempotencyKey")) throw invalidInput();
+    const payment = { ...req.body.payment, idempotencyKey: req.body.idempotencyKey };
+    paymentService.validateInput(payment);
+    const order = await orderService.createOrder(req.member, req.body as unknown as import("../libs/types/order").OrderCreateInput, req.body.payment);
+    createdOrderId = String(order._id);
+    res.json(await paymentService.confirm(String(req.member._id), String(order._id), payment));
+  } catch (err) {
+    if (err instanceof Errors) res.status(err.code).json(createdOrderId ? Object.assign(err, { orderId: createdOrderId }) : err);
+    else res.status(Errors.standard.code).json({ ...Errors.standard, ...(createdOrderId ? { orderId: createdOrderId } : {}) });
+  }
+};
 
 orderController.getMyOrders = async (req: UserRequest, res: Response) => {
   try {
@@ -65,8 +85,11 @@ orderController.getAdminOrders = async (req: UserRequest, res: Response) => {
   try {
     const page = Math.max(1, Math.floor(Number(req.query.page) || 1));
     const status = Object.values(OrderStatus).includes(req.query.status as OrderStatus) ? req.query.status as OrderStatus : undefined;
-    const orders = await orderService.getAdminOrders(page, 8, status);
-    res.render("orders", { orders, page, status: status || "" });
+    const type = Object.values(OrderType).includes(req.query.type as OrderType) ? req.query.type as OrderType : undefined;
+    const method = Object.values(PaymentMethod).includes(req.query.method as PaymentMethod) ? req.query.method as PaymentMethod : undefined;
+    const paymentStatus = Object.values(PaymentStatus).includes(req.query.paymentStatus as PaymentStatus) ? req.query.paymentStatus as PaymentStatus : undefined;
+    const orders = await orderService.getAdminOrders(page, 8, status, type, method, paymentStatus);
+    res.render("orders", { orders, page, status: status || "", type: type || "", method: method || "", paymentStatus: paymentStatus || "" });
   } catch (err) { res.status(500).send("Unable to load orders."); }
 };
 orderController.updateAdminOrder = async (req: UserRequest, res: Response) => {

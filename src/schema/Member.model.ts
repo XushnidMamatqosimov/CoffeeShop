@@ -2,6 +2,8 @@ import mongoose, {Schema} from "mongoose";
 import { MemberStatus, MemberType } from "../libs/enums/memberTypeEnum";
 
 const memberSchema = new Schema({
+    paymentMethodsVersion: { type: Number, default: 0, select: false },
+    defaultPaymentMethodId: { type: Schema.Types.ObjectId, ref: "SavedPaymentMethod", select: false },
     memberType: {
         type: String,
         enum: MemberType,

@@ -12,3 +12,7 @@
 .order-update { margin-top:8px; }
 .order-option { display:block; color:var(--coffee-muted); padding-left:40px; font-size:12px; }
 @media(max-width:800px){ .order-items,.order-total { padding:12px 0 0; } }
+.order-type { display:inline-flex; align-items:center; padding:4px 9px; border-radius:999px; background:#eee9df; color:#514438; font-size:12px; font-weight:600; }
+nav.filters { margin-bottom:16px; }
+.payment-filters { align-items:end; margin-bottom:16px; }
+.payment-filters label { margin:0; font-size:12px; font-weight:600; }

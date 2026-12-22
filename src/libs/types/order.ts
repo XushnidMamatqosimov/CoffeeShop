@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
 type ObjectId = Types.ObjectId;
-import { OrderStatus } from "../enums/orderEnum";
+import { OrderStatus, OrderType } from "../enums/orderEnum";
 import { Product } from "./product";
 
 export interface OrderItem {
@@ -21,6 +21,10 @@ export interface OrderItem {
 
 export interface Order {
     _id: ObjectId;
+    orderType?: OrderType; // Historical orders may not have this field.
+    paymentId?: ObjectId | null;
+    checkoutHash?: string | null;
+    paymentVersion?: number;
     orderTotal: number;
     orderDelivery: number;
     orderStatus: OrderStatus;
@@ -31,6 +35,8 @@ export interface Order {
     orderItems?: OrderItem[];
     productData?: Product[];
 }
+
+export interface OrderCreateInput { idempotencyKey: string; orderType: OrderType; items: OrderItemInput[]; }
 
 export interface OrderItemInput {
     itemQuantity: number;
